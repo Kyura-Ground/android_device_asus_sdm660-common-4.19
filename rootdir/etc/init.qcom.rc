@@ -248,12 +248,6 @@ on post-fs-data
     # Persist chown
     chown system system /persist/WCNSS_qcom_wlan_nv.bin
 
-    # SD card polling
-    chmod 0664 /sys/devices/platform/msm_sdcc.1/polling
-    chmod 0664 /sys/devices/platform/msm_sdcc.2/polling
-    chown system system /sys/devices/platform/msm_sdcc.1/polling
-    chown system system /sys/devices/platform/msm_sdcc.2/polling
-
     # GPS / Location
     mkdir /data/vendor/location        0770 gps gps
     mkdir /data/vendor/location/mq     0770 gps gps
