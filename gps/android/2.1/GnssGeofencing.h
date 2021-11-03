@@ -23,6 +23,7 @@
 
 #include <android/hardware/gnss/1.0/IGnssGeofencing.h>
 #include <hidl/Status.h>
+#include <mutex>
 
 namespace android {
 namespace hardware {
@@ -64,7 +65,7 @@ struct GnssGeofencing : public IGnssGeofencing {
  private:
     // This method is not part of the IGnss base class.
     // It is called by GnssGeofencingDeathRecipient to remove all geofences added so far.
-    Return<void> removeAllGeofences();
+    Return<void> removeAllGeofences(uint64_t cookie);
 
  private:
     struct GnssGeofencingDeathRecipient : hidl_death_recipient {
@@ -80,6 +81,8 @@ struct GnssGeofencing : public IGnssGeofencing {
     sp<GnssGeofencingDeathRecipient> mGnssGeofencingDeathRecipient = nullptr;
     sp<IGnssGeofenceCallback> mGnssGeofencingCbIface = nullptr;
     GeofenceAPIClient* mApi = nullptr;
+    std::mutex mMutex;
+    uint64_t mCallbackGeneration = 0;
 };
 
 }  // namespace implementation

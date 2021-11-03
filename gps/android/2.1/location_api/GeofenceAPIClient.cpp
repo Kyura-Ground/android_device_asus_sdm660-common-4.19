@@ -135,7 +135,7 @@ void GeofenceAPIClient::geofenceRemove(uint32_t geofence_id)
 void GeofenceAPIClient::geofenceRemoveAll()
 {
     LOC_LOGD("%s]", __FUNCTION__);
-    // TODO locAPIRemoveAllGeofences();
+    locAPIRemoveAllGeofences();
 }
 
 // callbacks

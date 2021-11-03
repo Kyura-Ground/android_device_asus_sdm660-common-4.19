@@ -391,11 +391,11 @@ private:
             pthread_mutex_unlock(&mBiDictMutex);
             return ret;
         }
-        std::vector<uint32_t> getAllSessions() {
+        std::vector<uint32_t> getAllIds() {
             std::vector<uint32_t> ret;
             pthread_mutex_lock(&mBiDictMutex);
-            for (auto it = mBackwardMap.begin(); it != mBackwardMap.end(); it++) {
-                ret.push_back(it->first);
+            for (auto idToSessionPair : mForwardMap) {
+                ret.push_back(idToSessionPair.first);
             }
             pthread_mutex_unlock(&mBiDictMutex);
             return ret;
@@ -505,6 +505,9 @@ private:
         RemoveGeofencesRequest(LocationAPIClientBase& API,
                                BiDict<GeofenceBreachTypeMask>* removedGeofenceBiDict) :
                                mAPI(API), mRemovedGeofenceBiDict(removedGeofenceBiDict) {}
+        ~RemoveGeofencesRequest() override {
+            delete mRemovedGeofenceBiDict;
+        }
         inline void onCollectiveResponse(size_t count, LocationError* errors, uint32_t* sessions) {
             if (nullptr != mRemovedGeofenceBiDict) {
                 uint32_t *ids = (uint32_t*)malloc(sizeof(uint32_t) * count);
@@ -514,7 +517,6 @@ private:
                 LOC_LOGD("%s:]Returned geofence-id: %d in remove geofence", __FUNCTION__, *ids);
                 mAPI.onRemoveGeofencesCb(count, errors, ids);
                 free(ids);
-                delete(mRemovedGeofenceBiDict);
             } else {
                 LOC_LOGE("%s:%d] Unable to access removed geofences data.", __FUNCTION__, __LINE__);
             }

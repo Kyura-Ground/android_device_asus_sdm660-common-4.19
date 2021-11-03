@@ -35,7 +35,7 @@ void GnssGeofencing::GnssGeofencingDeathRecipient::serviceDied(
     LOC_LOGE("%s] service died. cookie: %llu, who: %p",
             __FUNCTION__, static_cast<unsigned long long>(cookie), &who);
     if (mGnssGeofencing != nullptr) {
-        mGnssGeofencing->removeAllGeofences();
+        mGnssGeofencing->removeAllGeofences(cookie);
     }
 }
 
@@ -44,6 +44,7 @@ GnssGeofencing::GnssGeofencing() : mApi(nullptr) {
 }
 
 GnssGeofencing::~GnssGeofencing() {
+    std::lock_guard<std::mutex> lock(mMutex);
     if (mApi != nullptr) {
         mApi->destroy();
         mApi = nullptr;
@@ -52,22 +53,22 @@ GnssGeofencing::~GnssGeofencing() {
 
 // Methods from ::android::hardware::gnss::V1_0::IGnssGeofencing follow.
 Return<void> GnssGeofencing::setCallback(const sp<IGnssGeofenceCallback>& callback)  {
+    std::lock_guard<std::mutex> lock(mMutex);
     if (mApi != nullptr) {
-        LOC_LOGd("mApi is NOT nullptr");
-        return Void();
-    }
-
-    mApi = new GeofenceAPIClient(callback);
-    if (mApi == nullptr) {
-        LOC_LOGE("%s]: failed to create mApi", __FUNCTION__);
+        // destroy() owns asynchronous deletion after adapter cleanup.
+        mApi->destroy();
+        mApi = nullptr;
     }
 
     if (mGnssGeofencingCbIface != nullptr) {
         mGnssGeofencingCbIface->unlinkToDeath(mGnssGeofencingDeathRecipient);
     }
     mGnssGeofencingCbIface = callback;
+    ++mCallbackGeneration;
     if (mGnssGeofencingCbIface != nullptr) {
-        mGnssGeofencingCbIface->linkToDeath(mGnssGeofencingDeathRecipient, 0 /*cookie*/);
+        mApi = new GeofenceAPIClient(callback);
+        mGnssGeofencingCbIface->linkToDeath(mGnssGeofencingDeathRecipient,
+                                          mCallbackGeneration);
     }
 
     return Void();
@@ -82,6 +83,7 @@ Return<void> GnssGeofencing::addGeofence(
         int32_t monitorTransitions,
         uint32_t notificationResponsivenessMs,
         uint32_t unknownTimerMs)  {
+    std::lock_guard<std::mutex> lock(mMutex);
     if (mApi == nullptr) {
         LOC_LOGE("%s]: mApi is nullptr", __FUNCTION__);
     } else {
@@ -99,6 +101,7 @@ Return<void> GnssGeofencing::addGeofence(
 }
 
 Return<void> GnssGeofencing::pauseGeofence(int32_t geofenceId)  {
+    std::lock_guard<std::mutex> lock(mMutex);
     if (mApi == nullptr) {
         LOC_LOGE("%s]: mApi is nullptr", __FUNCTION__);
     } else {
@@ -108,6 +111,7 @@ Return<void> GnssGeofencing::pauseGeofence(int32_t geofenceId)  {
 }
 
 Return<void> GnssGeofencing::resumeGeofence(int32_t geofenceId, int32_t monitorTransitions)  {
+    std::lock_guard<std::mutex> lock(mMutex);
     if (mApi == nullptr) {
         LOC_LOGE("%s]: mApi is nullptr", __FUNCTION__);
     } else {
@@ -117,6 +121,7 @@ Return<void> GnssGeofencing::resumeGeofence(int32_t geofenceId, int32_t monitorT
 }
 
 Return<void> GnssGeofencing::removeGeofence(int32_t geofenceId)  {
+    std::lock_guard<std::mutex> lock(mMutex);
     if (mApi == nullptr) {
         LOC_LOGE("%s]: mApi is nullptr", __FUNCTION__);
     } else {
@@ -125,12 +130,18 @@ Return<void> GnssGeofencing::removeGeofence(int32_t geofenceId)  {
     return Void();
 }
 
-Return<void> GnssGeofencing::removeAllGeofences()  {
+Return<void> GnssGeofencing::removeAllGeofences(uint64_t cookie)  {
+    std::lock_guard<std::mutex> lock(mMutex);
+    // A delayed death notification must not remove a new client's fences.
+    if (cookie != mCallbackGeneration || mGnssGeofencingCbIface == nullptr) {
+        return Void();
+    }
     if (mApi == nullptr) {
         LOC_LOGD("%s]: mApi is nullptr, do nothing", __FUNCTION__);
     } else {
         mApi->geofenceRemoveAll();
     }
+    mGnssGeofencingCbIface = nullptr;
     return Void();
 }
 
