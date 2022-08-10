@@ -77,7 +77,6 @@ on early-boot
 
 on boot
     start vendor.rmt_storage
-    start vendor.rfs_access
 
     # Wifi firmware reload path
     chown wifi wifi /sys/module/wlan/parameters/fwpath
