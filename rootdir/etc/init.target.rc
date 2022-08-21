@@ -1,8 +1,8 @@
 # Copyright (c) 2013-2018, 2020, 2021 The Linux Foundation. All rights reserved.
 #
 # ASUS X00TD / X01BD — init.target.rc
-# Kernel 4.19, Android 13/14 (crDroid)
-# Tuned for FBE v1 + ROLLBACK TO CGROUP V1
+# Kernel 4.19, Android 17
+# FBE v2 with eMMC-optimized encryption
 
 # ─────────────────────────────────────────────────────────────
 # early-init

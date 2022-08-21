@@ -1,6 +1,6 @@
 # Non-A/B fstab.qcom - ASUS X00TD / X01BD
-# Android 15/16, kernel 4.19
-# FBE v1 legacy + Keymaster 3.0
+# Android 17, kernel 4.19
+# FBE v2 with eMMC-optimized encryption and Keymaster 3.0
 
 # Boot partitions
 /dev/block/bootdevice/by-name/boot                                      /boot                  emmc   defaults                                                                                         defaults
@@ -14,8 +14,8 @@ odm                                                                    /odm     
 # Metadata partition (КРИТИЧНО: до /data!)
 /dev/block/bootdevice/by-name/logdump            /metadata              ext4   nosuid,nodev,noatime,discard                                                            wait,formattable,first_stage_mount
 
-# Userdata (ИСПРАВЛЕНО: Добавлены prjquota и projectusage для Scoped Storage)
-/dev/block/bootdevice/by-name/userdata           /data               ext4    nosuid,nodev,barrier=1,noauto_da_alloc,discard,noatime,lazytime,prjquota              latemount,wait,check,formattable,quota,projectusage,fileencryption=aes-256-xts:aes-256-cts:v1+emmc_optimized,reservedsize=128M,fsverity
+# Userdata with project quotas and FBE v2
+/dev/block/bootdevice/by-name/userdata           /data               ext4    nosuid,nodev,barrier=1,noauto_da_alloc,discard,noatime,lazytime,prjquota              latemount,wait,check,formattable,quota,fileencryption=aes-256-xts:aes-256-cts:v2+emmc_optimized,reservedsize=128M,fsverity
 
 # External storage
 /devices/platform/soc/c084000.sdhci/mmc_host*    auto                auto    defaults                                                                                wait,voldmanaged=sdcard1:auto
