@@ -2,6 +2,9 @@ vendor_internal_prop(vendor_camera_prop)
 vendor_internal_prop(vendor_fingerprint_prop)
 vendor_restricted_prop(vendor_mwqem_prop);
 
+# FM Radio app
+vendor_public_prop(vendor_fm_radio_app_prop);
+
 # Properties for NFC
 vendor_public_prop(nfc_nq_prop)
 
