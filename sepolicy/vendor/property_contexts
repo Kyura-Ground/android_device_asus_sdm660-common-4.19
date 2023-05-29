@@ -15,6 +15,7 @@ persist.vendor.runin.fp                       u:object_r:vendor_fingerprint_prop
 
 # FM Radio app
 ro.vendor.builtin_fm_antenna_support   u:object_r:vendor_fm_radio_app_prop:s0 exact bool
+ro.vendor.fm.use_audio_session         u:object_r:vendor_fm_radio_app_prop:s0 exact bool
 
 # MWQEM
 persist.vendor.mwqem.                         u:object_r:vendor_mwqem_prop:s0
