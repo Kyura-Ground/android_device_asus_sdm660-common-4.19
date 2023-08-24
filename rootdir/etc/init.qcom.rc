@@ -74,9 +74,11 @@ on post-fs
 # ─────────────────────────────────────────────────────────────
 # early-boot
 # ─────────────────────────────────────────────────────────────
+on early-boot && property:ro.product.vendor.device=X01BD
+    write /sys/kernel/boot_cdsp/boot 1
+
 on early-boot
     setrlimit 8 67108864 67108864
-    write /sys/kernel/boot_cdsp/boot 1
     write /sys/devices/virtual/npu/msm_npu/boot 1
 
     setprop ro.alarm_boot false

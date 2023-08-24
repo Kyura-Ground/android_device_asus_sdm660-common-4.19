@@ -235,10 +235,9 @@ main() {
             # Принудительно отключаем глобальный sched_boost для экономии батареи
             write /proc/sys/kernel/sched_boost 0
 
-            write /sys/kernel/boot_cdsp/boot 1
             write /sys/devices/virtual/npu/msm_npu/boot 1
 
-            if [ -d /sys/class/remoteproc/remoteproc2 ] || [ -e /sys/kernel/boot_cdsp/boot ]; then
+            if [ -e /sys/kernel/boot_cdsp/boot ]; then
                 start vendor.cdsprpcd
                 log -t "$LOGTAG" -p i "CDSP present, starting vendor.cdsprpcd"
             else
