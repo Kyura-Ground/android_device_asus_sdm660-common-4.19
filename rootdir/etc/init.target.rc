@@ -8,9 +8,6 @@
 # early-init
 # ─────────────────────────────────────────────────────────────
 on early-init
-    mount debugfs debugfs /sys/kernel/debug
-    chmod 0755 /sys/kernel/debug
-
     wait /dev/msm-rng 2
 
     # Отключаем легаси-термал ядра (управление передается Userspace Thermal HAL)
