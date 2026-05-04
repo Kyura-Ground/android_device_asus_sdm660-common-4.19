@@ -7,6 +7,9 @@
 # Inherit the proprietary files
 $(call inherit-product, vendor/asus/sdm660-common/sdm660-common-vendor.mk)
  
+# Inherit our signing key
+$(call inherit-product-if-exists, vendor/lineage-priv/keys/keys.mk)
+
 # Disable APEX Compression
 PRODUCT_COMPRESSED_APEX := false
 
