@@ -9,6 +9,9 @@
 # ============================================================
 $(call inherit-product, vendor/asus/sdm660-common/sdm660-common-vendor.mk)
 
+# Inherit our signing key
+$(call inherit-product-if-exists, vendor/lineage-priv/keys/keys.mk)
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 
 # ============================================================
