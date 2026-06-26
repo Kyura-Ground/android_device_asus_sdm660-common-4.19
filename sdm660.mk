@@ -163,8 +163,6 @@ PRODUCT_COPY_FILES += \
 # Configstore (отключён — используется AIDL)
 # ============================================================
 
-PRODUCT_PACKAGES += \
-    disable_configstore
 
 # ============================================================
 # DeviceAsWebCam
