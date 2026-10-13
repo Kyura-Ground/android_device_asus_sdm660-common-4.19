@@ -14,7 +14,6 @@ import /vendor/etc/init/hw/init.uclamp.rc
 # ─────────────────────────────────────────────────────────────
 on early-init
     mkdir /dev/cpuset 0750 system system
-    mkdir /dev/cpuctl 0755 system system
     mkdir /acct 0755 root system
 
     chown system system /sys/fs/cgroup
@@ -28,7 +27,7 @@ on early-init
 # init
 # ─────────────────────────────────────────────────────────────
 on init
-    # 1. Подгруппы cpuset (cgroup v1)
+    # cpuset groups (cgroup v1)
     mkdir /dev/cpuset/foreground        0750 system system
     mkdir /dev/cpuset/foreground_window 0750 system system
     mkdir /dev/cpuset/background        0750 system system
@@ -51,42 +50,6 @@ on init
     chmod 0664 /dev/cpuset/system-background/cgroup.procs
     chmod 0664 /dev/cpuset/top-app/cgroup.procs
     chmod 0664 /dev/cpuset/restricted/cgroup.procs
-
-    # 2. Подгруппы cpuctl (cgroup v1)
-    mkdir /dev/cpuctl/top-app           0755 system system
-    mkdir /dev/cpuctl/foreground        0755 system system
-    mkdir /dev/cpuctl/foreground_window 0755 system system
-    mkdir /dev/cpuctl/background        0755 system system
-    mkdir /dev/cpuctl/system            0755 system system
-    mkdir /dev/cpuctl/system-background 0755 system system
-    mkdir /dev/cpuctl/rt                0755 system system
-    mkdir /dev/cpuctl/camera-daemon     0755 system system
-    mkdir /dev/cpuctl/nnapi-hal         0755 system system
-    mkdir /dev/cpuctl/dex2oat           0755 system system
-
-    chmod 0664 /dev/cpuctl/tasks
-    chmod 0664 /dev/cpuctl/top-app/tasks
-    chmod 0664 /dev/cpuctl/foreground/tasks
-    chmod 0664 /dev/cpuctl/foreground_window/tasks
-    chmod 0664 /dev/cpuctl/background/tasks
-    chmod 0664 /dev/cpuctl/system/tasks
-    chmod 0664 /dev/cpuctl/system-background/tasks
-    chmod 0664 /dev/cpuctl/rt/tasks
-    chmod 0664 /dev/cpuctl/camera-daemon/tasks
-    chmod 0664 /dev/cpuctl/nnapi-hal/tasks
-    chmod 0664 /dev/cpuctl/dex2oat/tasks
-
-    chmod 0664 /dev/cpuctl/cgroup.procs
-    chmod 0664 /dev/cpuctl/top-app/cgroup.procs
-    chmod 0664 /dev/cpuctl/foreground/cgroup.procs
-    chmod 0664 /dev/cpuctl/foreground_window/cgroup.procs
-    chmod 0664 /dev/cpuctl/background/cgroup.procs
-    chmod 0664 /dev/cpuctl/system/cgroup.procs
-    chmod 0664 /dev/cpuctl/system-background/cgroup.procs
-    chmod 0664 /dev/cpuctl/rt/cgroup.procs
-    chmod 0664 /dev/cpuctl/camera-daemon/cgroup.procs
-    chmod 0664 /dev/cpuctl/nnapi-hal/cgroup.procs
-    chmod 0664 /dev/cpuctl/dex2oat/cgroup.procs
 
     chown system system /sys/fs/cgroup
     chmod 0775 /sys/fs/cgroup
@@ -362,11 +325,6 @@ on post-fs-data
 # ─────────────────────────────────────────────────────────────
 on property:sys.boot_completed=1
     write /dev/kmsg "Boot completed"
-    
-    # ФИКС: Сбрасываем глобальный uclamp boot-boost при старте системы
-    write /proc/sys/kernel/sched_util_clamp_min 0
-    write /proc/sys/kernel/sched_util_clamp_max 1024
-
     start vendor.qcom-post-boot
 
     write /sys/block/mmcblk0/queue/read_ahead_kb 128
