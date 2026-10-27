@@ -11,3 +11,7 @@ ro.hq.support.nfc                             u:object_r:nfc_sensors_prop:s0
 
 # Power
 vendor.powerhal.                                 u:object_r:vendor_power_prop:s0
+
+# Sensors
+sensors.light.loopback                        u:object_r:vendor_sensors_loopback_prop:s0 exact string
+sensors.proxymity.loopback                     u:object_r:vendor_sensors_loopback_prop:s0 exact string
