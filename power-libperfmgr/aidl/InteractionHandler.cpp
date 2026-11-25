@@ -152,6 +152,15 @@ void InteractionHandler::Acquire(int32_t duration) {
 
     std::lock_guard<std::mutex> lk(mLock);
 
+    if (duration < 0) {
+        if (mState == INTERACTION_STATE_WAITING)
+            AbortWaitLocked();
+        HintManager::GetInstance()->EndHint("INTERACTION");
+        if (mState != INTERACTION_STATE_UNINITIALIZED)
+            mState = INTERACTION_STATE_IDLE;
+        return;
+    }
+
     int inputDuration = duration + kDurationOffsetMs;
     int finalDuration;
     if (inputDuration > kMaxDurationMs)
