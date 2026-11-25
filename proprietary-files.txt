@@ -314,7 +314,7 @@ vendor/bin/hw/vendor.qti.hardware.tui_comm@1.0-service-qti|e631174faaaa43f537644
 vendor/bin/adpl|05563c95e490614f5fd26d54fd25997c19cfb01c
 vendor/bin/adsprpcd|cff4409a0fd8788650c0aace2762abb041357e2a
 vendor/bin/cnd|44eb39f4baa0d26b56c21bd881542d4db088f70a
-vendor/bin/cnss-daemon|78ebe10a7a46e22d36864406b23f4164b522115c
+vendor/bin/cnss-daemon|e7c8548c2d41d0008792f74154e3aedafa880ac1
 vendor/bin/dspservice|68d41ca160453ef8aa3b2783d679a5e5adae4062
 vendor/bin/hvdcp_opti|7b5ef847d9ad1941383db8d51dd857f52969c4ad
 vendor/bin/ims_rtp_daemon|ec805e6eb6540b793b85b4ed529e111826310ef7
@@ -339,7 +339,9 @@ vendor/bin/rmt_storage|87a5c1f40c0d0c4544e2c006d050aa5325bdd913
 vendor/bin/ssgqmigd|e8e90aa165ace56c840f0173afbc05a30d9bf228
 vendor/bin/tftp_server|f5d9f467db80692bb8174f767d2ac718ee234675
 vendor/bin/time_daemon|22bc64c60ba3c60ae91b1dbd68eed75eff6e12e3
-vendor/bin/xtra-daemon|ee63bfc0ff333dc5cb1b13faad43d7d484d412d8
+vendor/bin/xtra-daemon|f13e1bcbefa926496b9a04b8ed502c8df06652ef
+vendor/bin/xtwifi-client|17297cb25dfd92ce3b2f46b33c66c61f01924b99
+vendor/bin/xtwifi-inet-agent|10f16bc92e7a1e4d790c4234c05807f2fe125212
 
 # Vendor - CNE Configs
 vendor/etc/cne/mwqem.conf|c51d3893b86ab89fae218f3a92c4f9c18ea401a8
@@ -707,7 +709,9 @@ vendor/lib64/libwms.so|d6f8c42c15ecdf237b7007bca0bb3bc116518d5c
 vendor/lib64/libwqe.so|f4c4147a706c87ba834ded08e96503f67665a993
 vendor/lib64/libwvhidl.so|a5d0be42917401316a5c6b451eba6dfc95bf9284
 vendor/lib64/libxml.so|3a44eaa4d74f196b14375ce0f9d485e79b03aee9
-vendor/lib64/libxtadapter.so|4eab80d4bac9fefe4f7a4ebe80114a71900818fd
+vendor/lib64/libxtadapter.so|f9f3df8383efea20c4bbad483695e7ab63ca7728
+vendor/lib64/libxtwifi_server_protocol.so|737e7a07dbac18dc87bae01de37bdd6dec2af0a2
+vendor/lib64/libxtwifi_server_protocol_uri_v3.so|e13910164ef62a35278128ad478d7a8ee4ba8f68
 vendor/lib64/qcrilHalMarshal.so|708978b24f14c99ecf194f641122a42afb50eb08
 vendor/lib64/qcril_hal_client.so|8e828275080f88569d0f0d9118b2a5366a81754d
 vendor/lib64/qcrild_librilutils.so|c3f478e2b9dcb269978bffdd55c3feeb1dfb121a
