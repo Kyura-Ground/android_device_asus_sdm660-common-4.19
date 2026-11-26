@@ -9,7 +9,6 @@ import /vendor/etc/init/hw/init.qcom.usb.rc
 import /vendor/etc/init/hw/init.target.rc
 import /vendor/etc/init/hw/init.asus.sdm660-common.rc
 import /vendor/etc/init/hw/init.asus.X00TD.rc
-import /vendor/etc/init/hw/init.asus.X01BD.rc
 import /vendor/etc/init/hw/init.zram.rc
 import /vendor/etc/init/hw/init.uclamp.rc
 
@@ -164,7 +163,6 @@ on early-boot
     write /sys/kernel/boot_cdsp/boot 1
     write /sys/devices/virtual/npu/msm_npu/boot 1
 
-    setprop ro.sf.lcd_density ${persist.panel.density}
     setprop ro.alarm_boot false
 
     chown system graphics /sys/class/backlight/backlight/brightness
@@ -244,7 +242,6 @@ on boot
     # Network
     setprop wifi.interface wlan0
     setprop ro.telephony.call_ring.multiple false
-    chmod 0755 /system/bin/ip
     chmod 0444 /sys/devices/platform/msm_hsusb/gadget/usb_state
     setprop net.tcp.2g_init_rwnd 10
     write /proc/sys/net/netfilter/nf_conntrack_tcp_be_liberal 1
@@ -318,8 +315,6 @@ on post-fs-data
     mkdir /data/vendor/modem_config  0570 radio root
 
     # Persist chown
-    chown root system /persist
-    chmod 0771 /persist
     chown system system /persist/WCNSS_qcom_wlan_nv.bin
 
     # SD card polling
@@ -378,21 +373,19 @@ on post-fs-data
     write /sys/block/mmcblk0/queue/rq_affinity 1
     write /sys/block/mmcblk0/queue/read_ahead_kb 1024
 
+    # Bio-based dm queues do not support request-depth tuning.
     write /sys/block/dm-0/queue/rotational 0
     write /sys/block/dm-0/queue/iostats 0
-    write /sys/block/dm-0/queue/nr_requests 128
     write /sys/block/dm-0/queue/rq_affinity 1
     write /sys/block/dm-0/queue/read_ahead_kb 1024
 
     write /sys/block/dm-1/queue/rotational 0
     write /sys/block/dm-1/queue/iostats 0
-    write /sys/block/dm-1/queue/nr_requests 128
     write /sys/block/dm-1/queue/rq_affinity 1
     write /sys/block/dm-1/queue/read_ahead_kb 1024
 
     write /sys/block/dm-2/queue/rotational 0
     write /sys/block/dm-2/queue/iostats 0
-    write /sys/block/dm-2/queue/nr_requests 128
     write /sys/block/dm-2/queue/rq_affinity 1
     write /sys/block/dm-2/queue/read_ahead_kb 1024
 
