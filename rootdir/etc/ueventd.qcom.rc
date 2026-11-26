@@ -8,6 +8,10 @@
 # Firmware directory Path
 firmware_directories /vendor/firmware/ /vendor/firmware_mnt/image/
 
+# Lineage Health detects charging_enabled or falls back to input_suspend.
+/sys/class/power_supply/battery charging_enabled 0660 system system
+/sys/class/power_supply/battery input_suspend    0660 system system
+
 # The DIAG device node is not world writable/readable.
 /dev/diag                 0660   system     oem_2901
 /dev/mhi_*_pipe_4         0660   system     system

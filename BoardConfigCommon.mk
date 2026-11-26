@@ -229,8 +229,7 @@ TARGET_KERNEL_NO_GCC     := true
 # Lineage Health
 # ============================================================
 
-$(call soong_config_set,lineage_health,charging_control_charging_path,\
-    /sys/class/power_supply/battery/charging_enabled)
+# Let Lineage Health detect the available node, polarity and bypass capability.
 
 
 # ============================================================
