@@ -74,7 +74,8 @@ vendor.audio.use.sw.alac.decoder=true
 vendor.audio.use.sw.ape.decoder=true
 vendor.audio.volume.headset.gain.depcal=true
 vendor.audio.tunnel.encode=false
-vendor.voice.path.for.pcm.voip=true
+# Keep PCM VoIP on primary paths supported by the stock QRD calibration.
+vendor.voice.path.for.pcm.voip=false
 
 # ═══════════════════════════════════════════════════════════════
 # Bluetooth HAL

@@ -23,7 +23,7 @@
         <property name="vendor.audio.rec.playback.conc.disabled" value="false"/>
         <property name="vendor.voice.conc.fallbackpath" value=""/>
         <property name="vendor.voice.dsd.playback.conc.disabled" value="false"/>
-        <property name="vendor.voice.path.for.pcm.voip" value="true"/>
+        <property name="vendor.voice.path.for.pcm.voip" value="false"/>
         <property name="vendor.voice.playback.conc.disabled" value="false"/>
         <property name="vendor.voice.record.conc.disabled" value="false"/>
         <property name="vendor.voice.voip.conc.disabled" value="false"/>
