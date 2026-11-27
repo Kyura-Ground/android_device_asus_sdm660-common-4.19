@@ -294,9 +294,9 @@ firmware_directories /vendor/firmware/ /vendor/firmware_mnt/image/
 /dev/goodix_fp            0660   system     system
 /dev/qbt*                 0660   system     system
 # Permissions for FP SPI bus (Critical for Kernel 4.19)
-/sys/devices/platform/soc/*.spi/spi_master/spi*/spi*.*/clk_enable    0660 system system
-/sys/devices/platform/soc/*.spi/spi_master/spi*/spi*.*/wakeup_enable 0660 system system
-/sys/devices/platform/soc/*.spi/spi_master/spi*/spi*.*/irq           0660 system system
+/sys/devices/platform/soc/*.spi/spi_master/spi*/spi*.* clk_enable    0660 system system
+/sys/devices/platform/soc/*.spi/spi_master/spi*/spi*.* wakeup_enable 0660 system system
+/sys/devices/platform/soc/*.spi/spi_master/spi*/spi*.* irq           0660 system system
 
 # Add device block for FRP
 # Use both old path AND symlink to ensure it works
