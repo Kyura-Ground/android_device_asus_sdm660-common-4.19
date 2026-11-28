@@ -285,8 +285,13 @@ void ThermalCapsController::applyLevelLocked(int level) {
               << " ddrFrac=" << ddrFrac;
 }
 
-void ThermalCapsController::update(int64_t t) {
+void ThermalCapsController::update(const std::string& sensor_name, int64_t cpu_temp_mC) {
     std::lock_guard<std::mutex> lk(mLock);
+    // Retain each CPU's last valid reading until that sensor reports again.
+    mCpuTemperatures[sensor_name] = cpu_temp_mC;
+    const int64_t t = std::max_element(
+        mCpuTemperatures.begin(), mCpuTemperatures.end(),
+        [](const auto& a, const auto& b) { return a.second < b.second; })->second;
     loadOnceLocked();
 
     int level = 0;

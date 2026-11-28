@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "thermalConfig.h"
+#include "thermalCaps.h"
 #include "thermalMonitor.h"
 #include "thermalCommon.h"
 #include "thermalData.h"
@@ -42,13 +43,16 @@ private:
     bool is_cdev_init;
     ThermalConfig cfg;
     ThermalCommon cmnInst;
-    ThermalMonitor monitor;
     std::unordered_map<std::string, struct therm_sensor> thermalConfig;
     std::vector<struct therm_cdev> cdevList;
     std::mutex sens_cb_mutex;
     ueventCB cb;
+    ThermalCapsController caps;
+    // Stop the worker before destroying the state its callback uses.
+    ThermalMonitor monitor;
 
     void ueventParse(std::string sensor_name, int temp);
+    void updateCaps(const struct therm_sensor& sens);
     void Notify(struct therm_sensor& sens);
 };
 

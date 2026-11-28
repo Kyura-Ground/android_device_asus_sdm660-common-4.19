@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
+#include <algorithm>
 #include <cerrno>
 #include <charconv>
 #include <cstdio>
@@ -14,11 +15,11 @@
 #include <fstream>
 #include <string>
 #include <unordered_map>
+#include <unistd.h>
 
 #include <android-base/logging.h>
 
 #include "thermalCommon.h"
-#include "thermalCaps.h"
 
 #define MAX_LENGTH          50
 #define MAX_PATH            256
@@ -37,8 +38,6 @@
 #define CDEV_CUR_STATE_PATH "/sys/class/thermal/cooling_device%d/cur_state"
 
 namespace aidl::android::hardware::thermal::implementation {
-
-static ThermalCapsController gCaps;
 
 static std::unordered_map<std::string, CoolingType> cdev_map = {
     {"thermal-cpufreq-0", CoolingType::CPU},
@@ -457,13 +456,6 @@ int ThermalCommon::read_temperature(struct therm_sensor& sensor) {
         return -EINVAL;
     }
     sensor.t.value = (float)raw_temp / (float)sensor.mulFactor;
-
-    if (sensor.thresh.type == TemperatureType::CPU &&
-        sensor.sensor_name == "cpuss-0-usr" &&
-        sensor.t.name == "CPU0") {
-        const int64_t temp_mC = std::atoll(buf.c_str());
-        gCaps.update(temp_mC);
-    }
 
     LOG(DEBUG) << "Sensor Name:" << sensor.t.name
                << " Temperature:" << sensor.t.value;

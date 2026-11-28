@@ -13,10 +13,14 @@ namespace aidl::android::hardware::thermal::implementation {
 ThermalUtils::ThermalUtils(const ueventCB &inp_cb)
     : cfg(),
       cmnInst(),
+      cb(inp_cb),
       monitor(std::bind(&ThermalUtils::ueventParse, this,
                          std::placeholders::_1,
-                         std::placeholders::_2)),
-      cb(inp_cb) {
+                         std::placeholders::_2),
+              [this] {
+                  std::vector<Temperature> readings;
+                  readTemperatures(false, TemperatureType::UNKNOWN, readings);
+              }) {
     int ret = 0;
     std::vector<struct therm_sensor> sensorList;
     std::vector<struct target_therm_cfg> therm_cfg = cfg.fetchConfig();
@@ -34,19 +38,27 @@ ThermalUtils::ThermalUtils(const ueventCB &inp_cb)
             sens = sensor;
             if (cmnInst.read_temperature(sens) < 0)
                 continue;
+            updateCaps(sens);
             cmnInst.estimateSeverity(sens);
             cmnInst.initThreshold(sens);
         }
-        monitor.start();
     }
     ret = cmnInst.initCdev();
     if (ret > 0) {
         is_cdev_init = true;
         cdevList = cmnInst.fetch_cdev_list();
     }
+    if (is_sensor_init)
+        monitor.start();
+}
+
+void ThermalUtils::updateCaps(const struct therm_sensor& sens) {
+    if (sens.t.type == TemperatureType::CPU && std::isfinite(sens.t.value))
+        caps.update(sens.sensor_name, std::llround(sens.t.value * sens.mulFactor));
 }
 
 void ThermalUtils::Notify(struct therm_sensor& sens) {
+    updateCaps(sens);
     int severity = cmnInst.estimateSeverity(sens);
     if (severity != -1) {
         LOG(INFO) << "sensor: " << sens.sensor_name
@@ -60,11 +72,11 @@ void ThermalUtils::Notify(struct therm_sensor& sens) {
 
 void ThermalUtils::ueventParse(std::string sensor_name, int temp) {
     LOG(INFO) << "uevent triggered for sensor: " << sensor_name;
+    std::lock_guard<std::mutex> _lock(sens_cb_mutex);
     if (thermalConfig.find(sensor_name) == thermalConfig.end()) {
         LOG(DEBUG) << "sensor is not monitored:" << sensor_name;
         return;
     }
-    std::lock_guard<std::mutex> _lock(sens_cb_mutex);
     struct therm_sensor& sens = thermalConfig[sensor_name];
     sens.t.value = (float)temp / (float)sens.mulFactor;
     return Notify(sens);

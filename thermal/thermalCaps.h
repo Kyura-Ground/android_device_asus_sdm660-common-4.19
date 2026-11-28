@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 class ThermalCapsController {
@@ -10,7 +11,7 @@ public:
     ThermalCapsController();
 
     // cpu_temp_mC in millicelsius (e.g. 65000 = 65C)
-    void update(int64_t cpu_temp_mC);
+    void update(const std::string& sensor_name, int64_t cpu_temp_mC);
 
 private:
     void loadOnceLocked();
@@ -26,6 +27,7 @@ private:
     static std::vector<int64_t> buildCpuFallbackTable(int policy, int64_t hwMax);
 
     std::mutex mLock;
+    std::unordered_map<std::string, int64_t> mCpuTemperatures;
     bool mLoaded = false;
 
     // CPU sysfs

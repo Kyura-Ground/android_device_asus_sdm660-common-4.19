@@ -7,8 +7,10 @@
 #ifndef THERMAL_THERMAL_MONITOR_H__
 #define THERMAL_THERMAL_MONITOR_H__
 
+#include <atomic>
 #include <functional>
 #include <string>
+#include <sys/types.h>
 #include <thread>
 
 namespace aidl::android::hardware::thermal::implementation {
@@ -17,7 +19,8 @@ using ueventMonitorCB = std::function<void(std::string sensor_name, int temp)>;
 
 class ThermalMonitor {
 public:
-    ThermalMonitor(const ueventMonitorCB &inp_cb);
+    ThermalMonitor(const ueventMonitorCB &inp_cb,
+                   const std::function<void()> &sample_cb);
     ~ThermalMonitor();
 
     void parse_and_notify(char *inp_buf, ssize_t len);
@@ -28,8 +31,9 @@ public:
 
 private:
     std::thread th;
-    bool monitor_shutdown;
+    std::atomic<bool> monitor_shutdown;
     ueventMonitorCB cb;
+    std::function<void()> sample;
 };
 
 }  // namespace aidl::android::hardware::thermal::implementation

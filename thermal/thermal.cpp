@@ -9,59 +9,16 @@
  */
 
 #include <algorithm>
-#include <cerrno>
-#include <ctype.h>
-#include <string>
 
 #include <android-base/logging.h>
 
 #include "thermal.h"
-#include "thermalMonitor.h"
-#include "thermalCaps.h"
 
 namespace aidl::android::hardware::thermal::implementation {
 
-/*
- * Global caps controller — applies CPU/GPU/DDR frequency caps
- * based on temperature thresholds. Identical to HIDL version.
- */
-static ThermalCapsController gCaps;
-
-/*
- * Uevent → caps bridge.
- * Called by ThermalMonitor when a thermal uevent arrives.
- * Matches sensor name and feeds temperature to caps controller.
- * Identical logic to HIDL ApplyCapsFromUevent.
- */
-static void ApplyCapsFromUevent(const std::string& sensor_name, int temp_mC) {
-    std::string n = sensor_name;
-    std::transform(n.begin(), n.end(), n.begin(), ::tolower);
-
-    if (n.find("cpuss-0-usr") != std::string::npos ||
-        n.find("cpu-1-0-usr") != std::string::npos ||
-        n.find("cpu") != std::string::npos ||
-        n.find("soc") != std::string::npos) {
-        gCaps.update((int64_t)temp_mC);
-    }
-}
-
-/*
- * Constructor.
- * Initializes ThermalUtils with a callback that dispatches throttling
- * severity changes to registered AIDL callbacks.
- * Starts the uevent monitor thread exactly once (static lifetime).
- */
 Thermal::Thermal()
     : utils(std::bind(&Thermal::sendThrottlingChangeCB, this,
-                      std::placeholders::_1)) {
-    static ThermalMonitor sMonitor(ApplyCapsFromUevent);
-    static bool started = false;
-    if (!started) {
-        sMonitor.start();
-        started = true;
-        LOG(INFO) << "ThermalHAL: ThermalMonitor started (caps enabled)";
-    }
-}
+                      std::placeholders::_1)) {}
 
 /*
  * ════════════════════════════════════════════════════════════════
