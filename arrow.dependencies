@@ -1,0 +1,14 @@
+[
+  {
+    "repository": "Kyura-Ground/android_kernel_asus_sdm660-4.19",
+    "target_path": "kernel/asus/sdm660",
+    "branch": "Arrow",
+    "remote": "github"
+  },
+  {
+    "repository": "Kyura-Ground/proprietary_vendor_asus-4.19",
+    "target_path": "vendor/asus",
+    "branch": "Arrow",
+    "remote": "github"
+  }
+]
