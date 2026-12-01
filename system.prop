@@ -35,6 +35,14 @@ dev.pm.dyn_samplingrate=1
 persist.demo.hdmirotationlock=false
 sdm.debug.disable_skip_validate=1
 
+# Hardware Description - X00TD
+ro.ext.model=ASUS_X00TD
+ro.ext.processor=Snapdragon 636
+ro.ext.battery=5000
+# Camera specifications for the 3/4 GB variants.
+ro.ext.camera.front=8
+ro.ext.camera.rear=13,5
+
 # Media
 media.settings.xml=/vendor/etc/media_profiles_vendor.xml
 media.stagefright.thumbnail.prefer_hw_codecs=true
