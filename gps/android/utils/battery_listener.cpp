@@ -38,6 +38,9 @@
 #include <android/hardware/health/2.1/IHealthInfoCallback.h>
 #include <healthhalutils/HealthHalUtils.h>
 #include <hidl/HidlTransportSupport.h>
+#include <condition_variable>
+#include <functional>
+#include <mutex>
 #include <thread>
 #include <log_util.h>
 
@@ -52,7 +55,9 @@ using android::hardware::health::V2_0::Result;
 using android::hidl::manager::V1_0::IServiceManager;
 using namespace std::literals::chrono_literals;
 
+static std::mutex sListenerLock;
 static bool sIsBatteryListened = false;
+static uint64_t sListenerGen = 0;
 namespace android {
 
 #define GET_HEALTH_SVC_RETRY_CNT 5
@@ -63,6 +68,9 @@ struct BatteryListenerImpl : public hardware::health::V2_1::IHealthInfoCallback,
     typedef std::function<void(bool)> cb_fn_t;
     BatteryListenerImpl(cb_fn_t cb);
     virtual ~BatteryListenerImpl ();
+    status_t init(bool notifyOnChange = false,
+                  BatteryStatus prevStatus = BatteryStatus::UNKNOWN);
+    void deinit();
     virtual hardware::Return<void> healthInfoChanged(
             const hardware::health::V2_0::HealthInfo& info);
     virtual hardware::Return<void> healthInfoChanged_2_1(
@@ -75,58 +83,121 @@ struct BatteryListenerImpl : public hardware::health::V2_1::IHealthInfoCallback,
     }
   private:
     sp<hardware::health::V2_1::IHealth> mHealth;
-    status_t init();
-    BatteryStatus mStatus;
+    BatteryStatus mStatus = BatteryStatus::UNKNOWN;
     cb_fn_t mCb;
     std::mutex mLock;
     std::condition_variable mCond;
     std::unique_ptr<std::thread> mThread;
-    bool mDone;
+    bool mDone = true;
+    bool mDeinitialized = false;
     bool statusToBool(const BatteryStatus &s) const {
         return (s == BatteryStatus::CHARGING) ||
                (s ==  BatteryStatus::FULL);
     }
 };
 
-status_t BatteryListenerImpl::init()
+status_t BatteryListenerImpl::init(bool notifyOnChange, BatteryStatus prevStatus)
 {
     int tries = 0;
-
-    if (mHealth != NULL)
-        return INVALID_OPERATION;
+    sp<IHealth> health;
+    {
+        std::lock_guard<std::mutex> _l(mLock);
+        if (mDeinitialized || mHealth != NULL)
+            return INVALID_OPERATION;
+        mStatus = BatteryStatus::UNKNOWN;
+    }
 
     do {
-        mHealth = IHealth::getService();
-        if (mHealth != NULL)
+        health = IHealth::getService();
+        if (health != NULL)
             break;
         usleep(GET_HEALTH_SVC_WAIT_TIME_MS * 1000);
         tries++;
     } while(tries < GET_HEALTH_SVC_RETRY_CNT);
 
-    if (mHealth == NULL) {
+    if (health == NULL) {
         LOC_LOGe("no health service found, retries %d", tries);
         return NO_INIT;
     } else {
         LOC_LOGi("Get health service in %d tries", tries);
     }
-    mStatus = BatteryStatus::UNKNOWN;
-    auto ret = mHealth->getChargeStatus([&](Result r, BatteryStatus status) {
+    BatteryStatus initialStatus = BatteryStatus::UNKNOWN;
+    auto ret = health->getChargeStatus([&](Result r, BatteryStatus status) {
         if (r != Result::SUCCESS) {
             LOC_LOGe("batterylistener: cannot get battery status");
             return;
         }
-        mStatus = status;
+        initialStatus = status;
     });
     if (!ret.isOk()) {
         LOC_LOGe("batterylistener: get charge status transaction error");
     }
-    if (mStatus == BatteryStatus::UNKNOWN) {
+    if (initialStatus == BatteryStatus::UNKNOWN) {
         LOC_LOGw("batterylistener: init: invalid battery status");
     }
+    {
+        std::lock_guard<std::mutex> _l(mLock);
+        if (mDeinitialized || mHealth != NULL)
+            return INVALID_OPERATION;
+        mHealth = health;
+        mStatus = initialStatus;
+    }
+
+    auto reg = health->registerCallback(this);
+    bool regOk = reg.isOk();
+    bool regFailed = !regOk;
+    if (regOk) {
+        Result regResult = reg;
+        if (regResult != Result::SUCCESS) {
+            regFailed = true;
+            LOC_LOGe("Error in registeringCb to HealthHAL: %d",
+                    static_cast<int>(regResult));
+        }
+    } else {
+        LOC_LOGe("Transaction error in registeringCb to HealthHAL: %s",
+                reg.description().c_str());
+    }
+    if (regFailed) {
+        std::lock_guard<std::mutex> _l(mLock);
+        if (mHealth == health) {
+            mHealth = NULL;
+            mStatus = BatteryStatus::UNKNOWN;
+        }
+        return NO_INIT;
+    }
+
+    auto linked = health->linkToDeath(this, 0 /* cookie */);
+    if (!linked.isOk() || linked == false) {
+        LOC_LOGe("Transaction error in linking to HealthHAL death: %s",
+                linked.description().c_str());
+        auto unreg = health->unregisterCallback(this);
+        if (!unreg.isOk()) {
+            LOC_LOGe("Transaction error in unregisteringCb rollback: %s",
+                    unreg.description().c_str());
+        } else {
+            (void)static_cast<Result>(unreg);
+        }
+        std::lock_guard<std::mutex> _l(mLock);
+        if (mHealth == health) {
+            mHealth = NULL;
+            mStatus = BatteryStatus::UNKNOWN;
+        }
+        return NO_INIT;
+    }
+
+    std::lock_guard<std::mutex> _l(mLock);
+    if (mDeinitialized) {
+        return NO_INIT;
+    }
+    BatteryStatus workerInitialStatus = initialStatus;
+    if (notifyOnChange && initialStatus != BatteryStatus::UNKNOWN &&
+            statusToBool(prevStatus) != statusToBool(initialStatus)) {
+        workerInitialStatus = prevStatus;
+    }
     mDone = false;
-    mThread = std::make_unique<std::thread>([this]() {
+    mThread = std::make_unique<std::thread>([this, workerInitialStatus]() {
             std::unique_lock<std::mutex> l(mLock);
-            BatteryStatus local_status = mStatus;
+            BatteryStatus local_status = workerInitialStatus;
             while (!mDone) {
                 if (local_status == mStatus) {
                     mCond.wait(l);
@@ -144,7 +215,9 @@ status_t BatteryListenerImpl::init()
                     // if a different event comes in within a timeout
                     case BatteryStatus::NOT_CHARGING : {
                         auto mStatusnot_ncharging =
-                                [this, local_status]() { return mStatus != local_status; };
+                                [this, local_status]() {
+                                    return mDone || mStatus != local_status;
+                                };
                         mCond.wait_for(l, 3s, mStatusnot_ncharging);
                         if (mStatusnot_ncharging()) // i.e event changed
                             break;
@@ -160,64 +233,89 @@ status_t BatteryListenerImpl::init()
                 }
             }
     });
-    auto reg = mHealth->registerCallback(this);
-    if (!reg.isOk()) {
-        LOC_LOGe("Transaction error in registeringCb to HealthHAL death: %s",
-                reg.description().c_str());
-    }
-
-    auto linked = mHealth->linkToDeath(this, 0 /* cookie */);
-    if (!linked.isOk() || linked == false) {
-        LOC_LOGe("Transaction error in linking to HealthHAL death: %s",
-                linked.description().c_str());
-    }
     return NO_ERROR;
 }
 
 BatteryListenerImpl::BatteryListenerImpl(cb_fn_t cb) :
         mCb(cb)
 {
-    init();
+}
+
+void BatteryListenerImpl::deinit()
+{
+    sp<IHealth> health;
+    std::unique_ptr<std::thread> thread;
+    {
+        std::lock_guard<std::mutex> _l(mLock);
+        mDeinitialized = true;
+        mDone = true;
+        health = mHealth;
+        mHealth = NULL;
+        thread = std::move(mThread);
+    }
+    mCond.notify_all();
+    if (health != NULL) {
+        auto unreg = health->unregisterCallback(this);
+        if (!unreg.isOk()) {
+            LOC_LOGe("Transaction error in unregister to HealthHAL: %s",
+                    unreg.description().c_str());
+        } else {
+            Result res = unreg;
+            if (res != Result::SUCCESS) {
+                LOC_LOGe("Error in unregister to HealthHAL: %d",
+                        static_cast<int>(res));
+            }
+        }
+        auto r = health->unlinkToDeath(this);
+        if (!r.isOk() || r == false) {
+            LOC_LOGe("Transaction error in unregister to HealthHAL death: %s",
+                    r.description().c_str());
+        }
+    }
+    if (thread && thread->joinable()) {
+        thread->join();
+    }
 }
 
 BatteryListenerImpl::~BatteryListenerImpl()
 {
+    std::unique_ptr<std::thread> thread;
     {
         std::lock_guard<std::mutex> _l(mLock);
-        if (mHealth != NULL) {
-            mHealth->unregisterCallback(this);
-            auto r = mHealth->unlinkToDeath(this);
-            if (!r.isOk() || r == false) {
-                LOC_LOGe("Transaction error in unregister to HealthHAL death: %s",
-                        r.description().c_str());
-            }
-        }
+        mDeinitialized = true;
+        mDone = true;
+        mHealth = NULL;
+        thread = std::move(mThread);
     }
-    mDone = true;
-    if (NULL !=  mThread) {
-        mThread->join();
+    mCond.notify_all();
+    if (thread && thread->joinable()) {
+        thread->join();
     }
 }
 
 void BatteryListenerImpl::serviceDied(uint64_t cookie __unused,
                                      const wp<hidl::base::V1_0::IBase>& who)
 {
+    BatteryStatus prevStatus = BatteryStatus::UNKNOWN;
+    std::unique_ptr<std::thread> thread;
     {
         std::lock_guard<std::mutex> _l(mLock);
-        if (mHealth == NULL || !interfacesEqual(mHealth, who.promote())) {
+        if (mDeinitialized || mHealth == NULL || !interfacesEqual(mHealth, who.promote())) {
             LOC_LOGe("health not initialized or unknown interface died");
             return;
         }
         LOC_LOGi("health service died, reinit");
+        prevStatus = mStatus;
         mDone = true;
+        mHealth = NULL;
+        mStatus = BatteryStatus::UNKNOWN;
+        thread = std::move(mThread);
     }
-    mHealth = NULL;
-    mCond.notify_one();
-    if (NULL !=  mThread) {
-        mThread->join();
+    mCond.notify_all();
+    if (thread && thread->joinable()) {
+        thread->join();
     }
-    std::lock_guard<std::mutex> _l(mLock);
-    init();
+    init(true, prevStatus);
 }
 
 // this callback seems to be a SYNC callback and so
@@ -239,19 +337,48 @@ Return<void> BatteryListenerImpl::healthInfoChanged(
 Return<void> BatteryListenerImpl::healthInfoChanged_2_1(
         const hardware::health::V2_1::HealthInfo& info) {
     LOC_LOGv("healthInfoChanged_2_1: %d", info.legacy.legacy.batteryStatus);
-    healthInfoChanged(info.legacy);
-    return Void();
+    return healthInfoChanged(info.legacy);
 }
 
 static sp<BatteryListenerImpl> batteryListener;
 
 bool batteryPropertiesListenerIsCharging() {
-    return batteryListener->isCharging();
+    sp<BatteryListenerImpl> listener;
+    {
+        std::lock_guard<std::mutex> _l(sListenerLock);
+        listener = batteryListener;
+    }
+    if (listener == NULL) {
+        return false;
+    }
+    return listener->isCharging();
 }
 
 status_t batteryPropertiesListenerInit(BatteryListenerImpl::cb_fn_t cb) {
-    batteryListener = new BatteryListenerImpl(cb);
-    bool isCharging = batteryPropertiesListenerIsCharging();
+    uint64_t gen;
+    {
+        std::lock_guard<std::mutex> _l(sListenerLock);
+        gen = sListenerGen;
+    }
+    sp<BatteryListenerImpl> listener = new BatteryListenerImpl(cb);
+    status_t err = listener->init();
+    if (err != NO_ERROR) {
+        listener->deinit();
+        std::lock_guard<std::mutex> _l(sListenerLock);
+        if (gen == sListenerGen) {
+            sIsBatteryListened = false;
+        }
+        return err;
+    }
+    {
+        std::lock_guard<std::mutex> _l(sListenerLock);
+        if (gen != sListenerGen) {
+            listener->deinit();
+            return NO_INIT;
+        }
+        batteryListener = listener;
+    }
+    bool isCharging = listener->isCharging();
     LOC_LOGv("charging status: %s charging", isCharging ? "" : "not");;
     if (isCharging) {
         cb(isCharging);
@@ -260,7 +387,17 @@ status_t batteryPropertiesListenerInit(BatteryListenerImpl::cb_fn_t cb) {
 }
 
 status_t batteryPropertiesListenerDeinit() {
-    batteryListener.clear();
+    sp<BatteryListenerImpl> listener;
+    {
+        std::lock_guard<std::mutex> _l(sListenerLock);
+        ++sListenerGen;
+        listener = batteryListener;
+        batteryListener.clear();
+        sIsBatteryListened = false;
+    }
+    if (listener != NULL) {
+        listener->deinit();
+    }
     return OK;
 }
 
@@ -268,11 +405,12 @@ status_t batteryPropertiesListenerDeinit() {
 
 void loc_extn_battery_properties_listener_init(battery_status_change_fn_t fn) {
     LOC_LOGv("loc_extn_battery_properties_listener_init entry");
+    std::lock_guard<std::mutex> _l(sListenerLock);
     if (!sIsBatteryListened) {
+        sIsBatteryListened = true;
         std::thread t1(android::batteryPropertiesListenerInit,
                 [=](bool charging) { fn(charging); });
         t1.detach();
-        sIsBatteryListened = true;
     }
 }
 
