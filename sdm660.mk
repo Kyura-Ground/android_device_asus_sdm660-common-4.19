@@ -27,9 +27,6 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 # Shipping API level (устройство поставлялось с Android 8.1)
 PRODUCT_SHIPPING_API_LEVEL := 27
 
-# Характеристики устройства (нет слота для SD-карты)
-PRODUCT_CHARACTERISTICS := nosdcard
-
 # Плотность экрана
 PRODUCT_AAPT_CONFIG      := normal
 PRODUCT_AAPT_PREF_CONFIG ?= xxhdpi
