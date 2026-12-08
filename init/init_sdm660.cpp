@@ -25,7 +25,7 @@ static string heapstartsize, heapgrowthlimit, heapsize;
 static string heaptargetutilization, heapminfree, heapmaxfree;
 
 /* ZRAM */
-static string zram_size, zram_streams, zram_swappiness, zram_algo;
+static string zram_size;
 
 /* LMKD */
 static string lmk_psi_partial, lmk_psi_complete, lmk_swap_util;
@@ -79,9 +79,6 @@ static void configure_by_ram()
         heapmaxfree = "48m";
 
         zram_size = "2684354560";       // 2.5 GB
-        zram_streams = "8";
-        zram_swappiness = "100";
-        zram_algo = "lz4";
 
         lmk_psi_partial = "100";
         lmk_psi_complete = "700";
@@ -110,9 +107,6 @@ static void configure_by_ram()
         heapmaxfree = "32m";
 
         zram_size = "2147483648";       // 2 GB
-        zram_streams = "8";
-        zram_swappiness = "100";
-        zram_algo = "lz4";
 
         lmk_psi_partial = "80";
         lmk_psi_complete = "600";
@@ -141,9 +135,6 @@ static void configure_by_ram()
         heapmaxfree = "8m";
 
         zram_size = "1610612736";       // 1.5 GB
-        zram_streams = "4";             // Меньше потоков для слабой конфигурации
-        zram_swappiness = "100";
-        zram_algo = "lz4";
 
         lmk_psi_partial = "70";
         lmk_psi_complete = "500";
@@ -219,9 +210,8 @@ static void set_dalvik_properties()
 static void set_zram_properties()
 {
     property_override("vendor.zram.size", zram_size.c_str());
-    property_override("vendor.zram.streams", zram_streams.c_str());
-    property_override("vendor.zram.swappiness", zram_swappiness.c_str());
-    property_override("vendor.zram.comp_algorithm", zram_algo.c_str());
+    property_override("vendor.zram.swappiness", "100");
+    property_override("vendor.zram.comp_algorithm", "lz4");
     property_override("vendor.zram.enabled", "true");
     
     /* Откладываем writeback (у нас eMMC — writeback ВРЕДЕН) */

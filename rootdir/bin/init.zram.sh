@@ -1,116 +1,47 @@
 #!/vendor/bin/sh
 
-# ═══════════════════════════════════════════════════════════════
-# ZRAM CONFIGURATION — UNIVERSAL 3/4/6 GB — ANDROID 13/14
-# Optimized for SDM660 + eMMC
-# ═══════════════════════════════════════════════════════════════
-
 ZRAM_DEV=/dev/block/zram0
 ZRAM_SYS=/sys/block/zram0
 
-# ═══════════════════════════════════════════════════════════════
-# ОПРЕДЕЛЕНИЕ RAM
-# ═══════════════════════════════════════════════════════════════
-RAM_KB=$(grep MemTotal /proc/meminfo | awk '{print $2}')
-RAM_MB=$((RAM_KB / 1024))
+fail() {
+    echo "ZRAM: $*" > /dev/kmsg
+    exit 1
+}
 
-# ═══════════════════════════════════════════════════════════════
-# ЧИТАЕМ PROPERTIES (из vendor_init)
-# ═══════════════════════════════════════════════════════════════
+# A repeated start must not tear down swap in use by Android.
+[ "$(getprop vendor.zram.configured)" = 1 ] && exit 0
+setprop vendor.zram.ready 0 || fail "Failed to clear readiness"
+setprop vendor.zram.configured 0 || fail "Failed to clear configuration state"
+
 ZRAM_SIZE=$(getprop vendor.zram.size)
-ZRAM_STREAMS=$(getprop vendor.zram.streams)
 ZRAM_ALGO=$(getprop vendor.zram.comp_algorithm)
+[ -n "$ZRAM_ALGO" ] || ZRAM_ALGO=lz4
 
-# ═══════════════════════════════════════════════════════════════
-# FALLBACK — СИНХРОНИЗИРОВАНО С VENDOR_INIT.CPP
-# Пороги: 6GB >= 5000MB, 4GB >= 3400MB, 3GB < 3400MB
-# ═══════════════════════════════════════════════════════════════
-if [ -z "$ZRAM_SIZE" ] || [ "$ZRAM_SIZE" = "0" ]; then
-    if [ $RAM_MB -ge 5000 ]; then
-        # 6 GB
-        ZRAM_SIZE="2684354560"      # 2.5 GB
-        ZRAM_STREAMS="8"
-        ZRAM_ALGO="lz4"
-    elif [ $RAM_MB -ge 3400 ]; then
-        # 4 GB
-        ZRAM_SIZE="2147483648"      # 2 GB
-        ZRAM_STREAMS="8"
-        ZRAM_ALGO="lz4"
+# Match configure_by_ram() when vendor_init did not publish a size.
+if [ -z "$ZRAM_SIZE" ] || [ "$ZRAM_SIZE" = 0 ]; then
+    RAM_MB=$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo)
+    if [ "$RAM_MB" -ge 5000 ]; then
+        ZRAM_SIZE=2684354560
+    elif [ "$RAM_MB" -ge 3400 ]; then
+        ZRAM_SIZE=2147483648
     else
-        # 3 GB
-        ZRAM_SIZE="1610612736"      # 1.5 GB
-        ZRAM_STREAMS="4"
-        ZRAM_ALGO="lz4"
+        ZRAM_SIZE=1610612736
     fi
-    echo "ZRAM: Using fallback for ${RAM_MB}MB RAM" > /dev/kmsg
 fi
 
-# Финальные подстраховки
-[ -z "$ZRAM_STREAMS" ] && ZRAM_STREAMS="4"
-[ -z "$ZRAM_ALGO" ] && ZRAM_ALGO="lz4"
-
-# ═══════════════════════════════════════════════════════════════
-# ЖДЁМ ПОЯВЛЕНИЯ ZRAM DEVICE
-# ═══════════════════════════════════════════════════════════════
 WAIT=0
-while [ ! -e "$ZRAM_SYS/disksize" ] && [ $WAIT -lt 30 ]; do
+while [ ! -e "$ZRAM_SYS/disksize" ] || [ ! -e "$ZRAM_DEV" ]; do
+    [ "$WAIT" -lt 30 ] || fail "zram0 not found after 3s"
     sleep 0.1
     WAIT=$((WAIT + 1))
 done
 
-if [ ! -e "$ZRAM_SYS/disksize" ]; then
-    echo "ZRAM: ERROR - zram0 not found after 3s!" > /dev/kmsg
-    exit 1
-fi
-
-# ═══════════════════════════════════════════════════════════════
-# СБРОС ЕСЛИ УЖЕ БЫЛ АКТИВЕН
-# ═══════════════════════════════════════════════════════════════
-swapoff $ZRAM_DEV 2>/dev/null
-echo 1 > ${ZRAM_SYS}/reset 2>/dev/null
-sleep 0.1
-
-# ═══════════════════════════════════════════════════════════════
-# НАСТРОЙКА ZRAM (ПОРЯДОК ВАЖЕН!)
-# ═══════════════════════════════════════════════════════════════
-
-# 1. Streams (ДО disksize!)
-echo "$ZRAM_STREAMS" > ${ZRAM_SYS}/max_comp_streams 2>/dev/null
-
-# 2. Алгоритм
-echo "$ZRAM_ALGO" > ${ZRAM_SYS}/comp_algorithm 2>/dev/null
-
-# 3. Размер
-echo "$ZRAM_SIZE" > ${ZRAM_SYS}/disksize
-
-# 4. Форматируем
-if ! mkswap "$ZRAM_DEV"; then
-    echo "ZRAM: FAILED to format!" > /dev/kmsg
-    exit 1
-fi
-
-# 5. Включаем swap с максимальным приоритетом
-if ! swapon -p 32767 "$ZRAM_DEV"; then
-    echo "ZRAM: FAILED to activate!" > /dev/kmsg
-    exit 1
-fi
-
-# ═══════════════════════════════════════════════════════════════
-# ОТКЛЮЧАЕМ WRITEBACK НА eMMC (критично!)
-# Запись zRAM на eMMC = смерть производительности и износ NAND
-# ═══════════════════════════════════════════════════════════════
-if [ -e ${ZRAM_SYS}/writeback_limit_enable ]; then
-    echo 0 > ${ZRAM_SYS}/writeback_limit_enable
-    echo "ZRAM: writeback disabled" > /dev/kmsg
-fi
-
-if [ -e ${ZRAM_SYS}/writeback_limit ]; then
-    echo 0 > ${ZRAM_SYS}/writeback_limit
-fi
-
-# ═══════════════════════════════════════════════════════════════
-# ПРОВЕРКА И СИГНАЛ ГОТОВНОСТИ
-# ═══════════════════════════════════════════════════════════════
-setprop vendor.zram.configured 1
-ZRAM_SIZE_MB=$(awk -v size="$ZRAM_SIZE" 'BEGIN { printf "%d", size / 1048576 }')
-echo "ZRAM: OK RAM=${RAM_MB}MB zram=${ZRAM_SIZE_MB}MB algo=$ZRAM_ALGO streams=$ZRAM_STREAMS" > /dev/kmsg
+# The driver rejects reset on an active swap device. Select the compressor
+# before disksize initializes the compression streams.
+printf '1\n' > "$ZRAM_SYS/reset" || fail "Failed to reset zram0"
+printf '%s\n' "$ZRAM_ALGO" > "$ZRAM_SYS/comp_algorithm" || fail "Failed to select $ZRAM_ALGO"
+printf '%s\n' "$ZRAM_SIZE" > "$ZRAM_SYS/disksize" || fail "Failed to set zram size"
+mkswap "$ZRAM_DEV" || fail "Failed to format zram0"
+swapon -p 32767 "$ZRAM_DEV" || fail "Failed to activate zram0"
+setprop vendor.zram.configured 1 || fail "Failed to publish swap activation"
+echo "ZRAM: active, size=$ZRAM_SIZE bytes algo=$ZRAM_ALGO" > /dev/kmsg
