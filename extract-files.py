@@ -133,7 +133,7 @@ def add_device_filter_to_makefiles():
     """Add ifeq device filter to generated Android.mk and vendor .mk files"""
     import glob
 
-    vendor_path = f'../../../vendor/asus/sdm660-common'
+    vendor_path = module.vendor_path
     device_filter = f'ifeq ($(TARGET_DEVICE),$(filter $(TARGET_DEVICE),{" ".join(COMMON_DEVICES)}))'
 
     # Files to wrap with device filter
