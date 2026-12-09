@@ -1828,6 +1828,11 @@ QCamera2HardwareInterface::~QCamera2HardwareInterface()
     closeCamera();
     m_perfLockMgr.releasePerfLock(PERF_LOCK_CLOSE_CAMERA);
 
+#ifndef USE_DISPLAY_SERVICE
+    delete mCameraDisplay;
+    mCameraDisplay = NULL;
+#endif
+
     if (m_pFovControl) {
         delete m_pFovControl;
         m_pFovControl = NULL;
