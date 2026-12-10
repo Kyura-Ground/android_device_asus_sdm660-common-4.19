@@ -47,7 +47,6 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <integer name="config_screenRecorderMaxFramerate">60</integer>
 
     <!-- System icon area layout weight -->
-    <item name="system_icon_area_weight" format="float" type="integer">1.25</item>
     
     <!-- Tiles to auto add to Quick Settings upon first change of a given secure setting.
          The syntax is setting-name:spec. If the tile is a TileService, the spec should be specified
@@ -63,8 +62,6 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
     <bool name="config_vibrateOnIconAnimation">true</bool>
 
     <!-- Unlock ripple animation -->
-    <bool name="config_enableUnlockRippleAnimation">false</bool>
 
     <!-- FPS info -->
-    <string name="config_fpsInfoSysNode" translatable="false">/sys/class/graphics/fb0/measured_fps</string>
 </resources>

@@ -3,6 +3,15 @@
 # Android 13/14 — eMMC + LPDDR4x
 #
 
+# ArrowOS extended device information
+ro.ext.maintainer=Kyura
+ro.device.maintainer_link=https://t.me/ikwfahmi
+ro.ext.model=Asus Zenfone Max Pro M1
+ro.ext.processor=Snapdragon 636
+ro.ext.battery=5000
+ro.ext.camera.front=8
+ro.ext.camera.rear=13,5
+
 # ═══════════════════════════════════════════════════════════════
 # ART / Dex2oat Optimization
 # ═══════════════════════════════════════════════════════════════

@@ -11,8 +11,6 @@ $(call inherit-product, vendor/asus/sdm660-common/sdm660-common-vendor.mk)
 
 $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 
-TARGET_EXCLUDES_AUDIOFX := true
-
 # ============================================================
 # Поддержка эмулированного хранилища (FUSE)
 # ============================================================
@@ -27,10 +25,6 @@ PRODUCT_CHARACTERISTICS := nosdcard
 # Common Tree Path
 # ============================================================
 COMMON_PATH := device/asus/sdm660-common
-
-PRODUCT_PACKAGES += \
-    lineage_charger_animation \
-    lineage_charger_animation_vendor
 
 # ============================================================
 # Audio
@@ -97,11 +91,6 @@ PRODUCT_PACKAGES += \
     com.dsi.ant@1.0.vendor
 
 # ============================================================
-# Boot animation
-# ============================================================
-TARGET_BOOTANIMATION_HALF_RES := true
-
-# ============================================================
 # Bluetooth
 # ============================================================
 PRODUCT_PACKAGES += \
@@ -119,7 +108,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     camera.sdm660 \
     libgui_vendor \
-    Aperture
+    Camera2
 
 PRODUCT_PACKAGES += \
     android.hardware.camera.common@1.0 \
@@ -269,8 +258,8 @@ PRODUCT_PACKAGES += \
 # Health
 # ============================================================
 PRODUCT_PACKAGES += \
-    android.hardware.health-service.qti \
-    android.hardware.health-service.qti_recovery
+    android.hardware.health@2.1-impl \
+    android.hardware.health@2.1-service
     
 PRODUCT_PACKAGES += \
     android.hardware.health@2.1.vendor    
@@ -348,15 +337,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.light-service.asus_sdm660
 
-# ============================================================
-# Lineage Health
-# ============================================================
-PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default
-
-# ============================================================
 # LiveDisplay native
-# ============================================================
 PRODUCT_PACKAGES += \
     vendor.lineage.livedisplay@2.0-service-sdm
 
@@ -430,9 +411,7 @@ PRODUCT_PACKAGES += \
 # Overlays
 # ============================================================
 DEVICE_PACKAGE_OVERLAYS += \
-    $(COMMON_PATH)/overlay \
-    $(COMMON_PATH)/overlay-lineage \
-    $(COMMON_PATH)/overlay-translates
+    $(COMMON_PATH)/overlay
 
 PRODUCT_PACKAGES += com.asus.sdm660.frameworks.overlay
 
@@ -632,7 +611,7 @@ QCOM_SOONG_NAMESPACE := \
     $(COMMON_PATH)/qcom-caf
 
 PRODUCT_SOONG_NAMESPACES += \
-    vendor/qcom/opensource/display
+    $(QCOM_SOONG_NAMESPACE)
 
 # ============================================================
 # Telephony
@@ -661,12 +640,6 @@ PRODUCT_BOOT_JARS += \
 PRODUCT_PACKAGES += \
     android.hardware.thermal@2.0-service.asus_sdm660.qti
 
-# ============================================================
-# Trust HAL
-# ============================================================
-PRODUCT_PACKAGES += \
-    vendor.lineage.trust@1.0-service
-    
 # ============================================================
 # Touch
 # ============================================================
