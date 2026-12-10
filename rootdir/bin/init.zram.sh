@@ -84,10 +84,16 @@ echo "$ZRAM_ALGO" > ${ZRAM_SYS}/comp_algorithm 2>/dev/null
 echo "$ZRAM_SIZE" > ${ZRAM_SYS}/disksize
 
 # 4. Форматируем
-mkswap $ZRAM_DEV
+if ! mkswap "$ZRAM_DEV"; then
+    echo "ZRAM: FAILED to format!" > /dev/kmsg
+    exit 1
+fi
 
 # 5. Включаем swap с максимальным приоритетом
-swapon -p 32767 $ZRAM_DEV
+if ! swapon -p 32767 "$ZRAM_DEV"; then
+    echo "ZRAM: FAILED to activate!" > /dev/kmsg
+    exit 1
+fi
 
 # ═══════════════════════════════════════════════════════════════
 # ОТКЛЮЧАЕМ WRITEBACK НА eMMC (критично!)
@@ -105,11 +111,6 @@ fi
 # ═══════════════════════════════════════════════════════════════
 # ПРОВЕРКА И СИГНАЛ ГОТОВНОСТИ
 # ═══════════════════════════════════════════════════════════════
-if [ $? -eq 0 ]; then
-    setprop vendor.zram.configured 1
-    ZRAM_SIZE_MB=$((ZRAM_SIZE / 1024 / 1024))
-    echo "ZRAM: OK RAM=${RAM_MB}MB zram=${ZRAM_SIZE_MB}MB algo=$ZRAM_ALGO streams=$ZRAM_STREAMS" > /dev/kmsg
-else
-    echo "ZRAM: FAILED to activate!" > /dev/kmsg
-    exit 1
-fi
+setprop vendor.zram.configured 1
+ZRAM_SIZE_MB=$(awk -v size="$ZRAM_SIZE" 'BEGIN { printf "%d", size / 1048576 }')
+echo "ZRAM: OK RAM=${RAM_MB}MB zram=${ZRAM_SIZE_MB}MB algo=$ZRAM_ALGO streams=$ZRAM_STREAMS" > /dev/kmsg
