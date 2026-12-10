@@ -51,6 +51,7 @@ cc_library_shared {
     header_libs: [
         "camera_common_headers",
         "display_headers",
+        "libion_headers",
         "generated_kernel_headers",
         "libandroid_sensor_headers",
         "libcutils_headers",
@@ -128,11 +129,6 @@ cc_library_shared {
         "-Wl,--wrap=free",
         "-Wl,--wrap=realloc",
         "-Wl,--wrap=calloc",
-    ],
-
-    include_dirs: [
-        "system/memory/libion/include",
-        "system/memory/libion/kernel-headers",
     ],
 
     local_include_dirs: [
