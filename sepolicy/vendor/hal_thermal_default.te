@@ -38,8 +38,6 @@ allow hal_thermal_default sysfs_thermal:dir r_dir_perms;
 allow hal_thermal_default sysfs_thermal:file rw_file_perms;
 allow hal_thermal_default sysfs_thermal:lnk_file read;
 
-allow hal_thermal_default self:capability { dac_override dac_read_search };
-
 # Обычно Thermal HAL тоже требует доступ к файлам настройки
 allow hal_thermal_default sysfs:file w_file_perms;
 allow hal_thermal_default proc:file w_file_perms;
