@@ -13738,6 +13738,7 @@ int QCamera3HardwareInterface::getCamInfo(uint32_t cameraId,
                 pFovControl = NULL;
             } else {
                 LOGE("FOV-control: Failed to create an object");
+                pthread_mutex_unlock(&gCamLock);
                 return NO_MEMORY;
             }
         }
