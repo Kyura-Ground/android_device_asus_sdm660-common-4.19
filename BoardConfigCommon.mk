@@ -214,9 +214,6 @@ KERNEL_EXTRA_FLAGS += \
 TARGET_KERNEL_BUILD_HOST := beastmachine
 TARGET_KERNEL_BUILD_USER := SonicBSV
 
-# Retrofit super metadata lives on the existing physical system partition.
-BOARD_KERNEL_CMDLINE += androidboot.super_partition=system
-
 # ============================================================
 # LMKD
 # ============================================================
