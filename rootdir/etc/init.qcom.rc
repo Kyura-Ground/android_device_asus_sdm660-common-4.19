@@ -63,7 +63,6 @@ on init
 
     # WPSS
     write /sys/kernel/icnss/wpss_boot 1
-    write /sys/power/mem_sleep deep
 
 # ─────────────────────────────────────────────────────────────
 # post-fs
