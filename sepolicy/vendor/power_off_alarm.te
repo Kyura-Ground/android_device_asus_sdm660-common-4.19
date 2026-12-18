@@ -1,0 +1,2 @@
+# The RTC alarm helper checks /dev/kmsg while reporting a scheduled wake.
+allow power_off_alarm kmsg_device:chr_file getattr;
