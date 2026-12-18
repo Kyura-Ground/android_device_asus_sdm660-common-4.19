@@ -288,6 +288,10 @@ TARGET_QTI_USB_SUPPORTS_AUDIO_ACCESSORY := true
 
 # VNDK
 BOARD_VNDK_VERSION := current
+# AIDL-generated CC modules (e.g. android.hardware.power-V3-ndk) are built
+# differently for core and vendor variants by design (b/233616647), so the
+# identicalness check always fails for them on this VNDK.
+SKIP_VNDK_VARIANTS_CHECK := true
 
 # Vendor Security patch level
 VENDOR_SECURITY_PATCH := $(PLATFORM_SECURITY_PATCH)
