@@ -12,7 +12,7 @@ vendor                                                                 /vendor  
 odm                                                                    /odm                   ext4   ro,barrier=1,discard                                                                             wait,logical,first_stage_mount
 
 # Metadata partition (КРИТИЧНО: до /data!)
-/dev/block/bootdevice/by-name/logdump            /metadata              ext4   nosuid,nodev,noatime,discard                                                            wait,formattable,first_stage_mount
+/dev/block/by-name/logdump                         /metadata              ext4   nosuid,nodev,noatime,discard                                                            wait,formattable,first_stage_mount
 
 # Userdata with project quotas and FBE v2
 /dev/block/bootdevice/by-name/userdata           /data               ext4    nosuid,nodev,barrier=1,noauto_da_alloc,noatime,lazytime,prjquota                      latemount,wait,check,formattable,quota,fileencryption=aes-256-xts:aes-256-cts:v2+emmc_optimized,reservedsize=128M,fsverity
