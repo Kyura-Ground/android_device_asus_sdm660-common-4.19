@@ -31,10 +31,6 @@ genfscon sysfs /devices/virtual/wakeup/wakeup[0-101][0-101]/total_time_ms u:obje
 genfscon sysfs /devices/virtual/wakeup/wakeup[0-101][0-101]/wakeup_count u:object_r:sysfs_wakeup:s0
 
 # Scheduler parameters
-genfscon proc /sys/kernel/sched_boost           u:object_r:proc_sched:s0
-genfscon proc /sys/kernel/sched_upmigrate       u:object_r:proc_sched:s0
-genfscon proc /sys/kernel/sched_downmigrate     u:object_r:proc_sched:s0
-
 genfscon sysfs /block/zram0/disksize      u:object_r:sysfs_zram:s0
 genfscon sysfs /block/zram0/comp_algorithm u:object_r:sysfs_zram:s0
 genfscon sysfs /block/zram0/max_comp_streams u:object_r:sysfs_zram:s0

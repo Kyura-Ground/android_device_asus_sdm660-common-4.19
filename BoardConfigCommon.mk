@@ -166,7 +166,7 @@ BOARD_KERNEL_CMDLINE += loop.max_part=7
 
 # Убрать для релиза:
 # user_debug=31          - debug флаг
-# sched_enable_hmp=1     - устарело в 4.19 (WALT)
+# sched_enable_hmp=1     - устарело в 4.19 (PELT/schedutil)
 # sched_enable_power_aware=1 - устарело в 4.19
 # printk.devkmsg=on      - лишний вывод
 # console=ttyMSM0,...    - только для debug

@@ -90,41 +90,7 @@ configure_cpusets() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 3. WALT TUNING
-# ═══════════════════════════════════════════════════════════════════════════
-configure_walt() {
-    write /proc/sys/kernel/sched_walt_rotate_big_tasks 1
-    write /proc/sys/kernel/sched_upmigrate 80
-    write /proc/sys/kernel/sched_downmigrate 65
-    write /proc/sys/kernel/sched_group_upmigrate 85
-    write /proc/sys/kernel/sched_group_downmigrate 70
-}
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 4. CORE CONTROL
-# ═══════════════════════════════════════════════════════════════════════════
-configure_core_ctl() {
-    if [ -d /sys/devices/system/cpu/cpu0/core_ctl ]; then
-        write /sys/devices/system/cpu/cpu0/core_ctl/min_cpus 2
-        write /sys/devices/system/cpu/cpu0/core_ctl/max_cpus 4
-        write /sys/devices/system/cpu/cpu0/core_ctl/busy_up_thres 60
-        write /sys/devices/system/cpu/cpu0/core_ctl/busy_down_thres 30
-        write /sys/devices/system/cpu/cpu0/core_ctl/offline_delay_ms 100
-        write /sys/devices/system/cpu/cpu0/core_ctl/is_big_cluster 0
-    fi
-
-    if [ -d /sys/devices/system/cpu/cpu4/core_ctl ]; then
-        write /sys/devices/system/cpu/cpu4/core_ctl/min_cpus 1
-        write /sys/devices/system/cpu/cpu4/core_ctl/max_cpus 4
-        write /sys/devices/system/cpu/cpu4/core_ctl/busy_up_thres 70
-        write /sys/devices/system/cpu/cpu4/core_ctl/busy_down_thres 40
-        write /sys/devices/system/cpu/cpu4/core_ctl/offline_delay_ms 200
-        write /sys/devices/system/cpu/cpu4/core_ctl/is_big_cluster 1
-    fi
-}
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 5. BUS DCVS
+# 3. BUS DCVS
 # ═══════════════════════════════════════════════════════════════════════════
 configure_bus_dcvs() {
     for cpubw in /sys/devices/platform/soc/*cpu-cpu-ddr-bw/devfreq/*cpu-cpu-ddr-bw; do
@@ -167,7 +133,7 @@ configure_bus_dcvs() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 6. I/O TUNING — оптимизировано для eMMC
+# 5. I/O TUNING — оптимизировано для eMMC
 # ═══════════════════════════════════════════════════════════════════════════
 configure_storage_io() {
     if [ -b /dev/block/mmcblk0 ] || [ -d /sys/block/mmcblk0 ]; then
@@ -197,7 +163,7 @@ configure_storage_io() {
 }
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 7. DISABLE LEGACY KERNEL THERMAL
+# 6. DISABLE LEGACY KERNEL THERMAL
 # ═══════════════════════════════════════════════════════════════════════════
 disable_legacy_kernel_thermal() {
     write /sys/module/msm_thermal/parameters/enabled N
@@ -225,15 +191,10 @@ main() {
             write /proc/irq/default_smp_affinity ff
 
             disable_legacy_kernel_thermal
-            configure_core_ctl
             configure_cpu_governor
             configure_cpusets
-            configure_walt
             configure_bus_dcvs
             configure_storage_io
-
-            # Принудительно отключаем глобальный sched_boost для экономии батареи
-            write /proc/sys/kernel/sched_boost 0
 
             if [ -e /sys/kernel/boot_cdsp/boot ]; then
                 start vendor.cdsprpcd
