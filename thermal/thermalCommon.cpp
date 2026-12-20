@@ -6,11 +6,13 @@
 
 #include <cstdio>
 #include <cinttypes>
+#include <cerrno>
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
 #include <fstream>
 #include <string>
+#include <unistd.h>
 #include <unordered_map>
 
 #include <android-base/logging.h>
@@ -86,6 +88,13 @@ static int writeToFile(std::string_view path, std::string data) {
     }
     LOG(ERROR) << "Error opening file: " << path;
     return -1;
+}
+
+static bool thermal_sysfs_node_missing(std::string_view path) {
+    if (access(std::string(path).c_str(), F_OK) == 0)
+        return false;
+
+    return errno == ENOENT || errno == ENODEV;
 }
 
 static int readLineFromFile(std::string_view path, std::string& out) {
@@ -487,8 +496,13 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor) {
                    << " high trip:" << next_trip;
         snprintf(file_name, sizeof(file_name), TRIP_FILE_FORMAT,
                  sensor.tzn);
-        writeToFile(std::string_view(file_name),
-                    std::to_string(next_trip));
+        if (thermal_sysfs_node_missing(file_name)) {
+            LOG(DEBUG) << "Trip point is unavailable for sensor:"
+                       << sensor.t.name;
+        } else {
+            writeToFile(std::string_view(file_name),
+                        std::to_string(next_trip));
+        }
     }
 
     if (sensor.t.throttlingStatus != ThrottlingSeverity::NONE) {
@@ -503,8 +517,13 @@ void ThermalCommon::initThreshold(struct therm_sensor& sensor) {
                    << " hysteresis:" << hyst_temp;
         snprintf(file_name, sizeof(file_name), HYST_FILE_FORMAT,
                  sensor.tzn);
-        writeToFile(std::string_view(file_name),
-                    std::to_string(hyst_temp));
+        if (thermal_sysfs_node_missing(file_name)) {
+            LOG(DEBUG) << "Hysteresis is unavailable for sensor:"
+                       << sensor.t.name;
+        } else {
+            writeToFile(std::string_view(file_name),
+                        std::to_string(hyst_temp));
+        }
     }
 }
 
