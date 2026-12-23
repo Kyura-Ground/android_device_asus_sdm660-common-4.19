@@ -210,7 +210,9 @@ static void set_dalvik_properties()
 static void set_zram_properties()
 {
     property_override("vendor.zram.size", zram_size.c_str());
-    property_override("vendor.zram.swappiness", "100");
+    // Experiment: retain more file cache on the 4 GB LZ4 zram profile.
+    property_override("vendor.zram.swappiness",
+                      ram_variant == "4GB" ? "133" : "100");
     property_override("vendor.zram.comp_algorithm", "lz4");
     property_override("vendor.zram.enabled", "true");
     

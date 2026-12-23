@@ -46,7 +46,12 @@ fi
 # ═══════════════════════════════════════════════════════════════
 # ПРИМЕНЯЕМ CORE VM PARAMETERS
 # ═══════════════════════════════════════════════════════════════
-echo "$SWAPPINESS" > /proc/sys/vm/swappiness
+if ! echo "$SWAPPINESS" > /proc/sys/vm/swappiness 2>/dev/null; then
+    # Kernels without the swap-preferred range still cap swappiness at 100.
+    SWAPPINESS=100
+    echo "$SWAPPINESS" > /proc/sys/vm/swappiness || exit 1
+    echo "VM-TUNE: Kernel rejected requested swappiness; using 100" > /dev/kmsg
+fi
 echo 0 > /proc/sys/vm/page-cluster          # Критично для zRAM
 echo "$VFS_PRESSURE" > /proc/sys/vm/vfs_cache_pressure
 echo 0 > /proc/sys/vm/watermark_boost_factor
