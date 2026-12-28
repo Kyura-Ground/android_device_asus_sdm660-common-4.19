@@ -6,6 +6,10 @@
 # rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
 # libGLESv2_adreno, libq3dtools_esx, vulkan.adreno, libCB,
 # libVkLayer_q3dtools and libgpudataproducer
+# Bluetooth (64-bit) - Zebra/helios/helios:14/14-47-12.00-UG-U00-STD-HEL-04/115
+# rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
+# HCI service and implementation, Bluetooth SAR, BTConfigStore implementations,
+# libbt-hidlclient, libbtnv and libsoc_helper
 
 # System - Framework
 system/framework/tcmclient.jar|cdd1ea7143a5a7acc3909b5cfa706650179647c7
@@ -306,7 +310,7 @@ vendor/app/IWlanService/IWlanService.apk|995595633ab2b18dd3b819b513b1ce860f9f35d
 vendor/app/TimeService/TimeService.apk|7a30697354bbaeefd9c79cd84d14e0e3e06006df
 
 # Vendor - HAL Binaries
-vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti|07d96d0d3c4a500b14ea3c97e02b9eb5ee2bbc4d
+vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti|5fb0c2184b062039281282baf6543f6bea56a9a8
 vendor/bin/hw/android.hardware.drm@1.3-service.widevine|2158f47423c723a9da29bb81bb16987a1e715c21
 vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti|2e33e885b92e413440511049025497945d6b8484
 vendor/bin/hw/android.hardware.keymaster@3.0-service-qti|002c638011b1936fecaa896874d3361ec68eaa46
@@ -534,16 +538,16 @@ vendor/lib64/egl/libq3dtools_adreno.so|7c40ea686640d4a481aacd2426347ef6abb593e7
 vendor/lib64/egl/libq3dtools_esx.so|9dc30c64e38b1520bc91ea9297768b88cfa29285
 
 # Vendor - HAL Libraries (64-bit)
-vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so|c6be436d0f66aafd5be3aa51431d4fc02c50971d
+vendor/lib64/hw/android.hardware.bluetooth@1.0-impl-qti.so|b179e3b745a2666eeac3e37661963e0578adb7d8
 vendor/lib64/hw/android.hardware.gatekeeper@1.0-impl-qti.so|ea711a5b351b2d70f42a923ed061f3a827982b94
 vendor/lib64/hw/android.hardware.keymaster@3.0-impl-qti.so|ce2b3776fb2e69f893cab0c2fda751b493b1a7be
 vendor/lib64/hw/com.dsi.ant@1.0-impl.so|d81c62439958c309c34bc96bf63232fa3a6481b5
 vendor/lib64/hw/sensors.sdm660_64.so|1bc8482e9059ca649c341f85ed0db433c18e7195
 vendor/lib64/hw/vendor.qti.gnss@4.0-impl.so|eb204e0b4212de630434c50f8fde897d4b1b640d
 vendor/lib64/hw/vendor.qti.hardware.alarm@1.0-impl.so|9903e0919bb341f545ac7a98267c59230695d7ad
-vendor/lib64/hw/vendor.qti.hardware.bluetooth_sar@1.1-impl.so|156ec51ccb53f667605cf99422abf9357888b4b6
-vendor/lib64/hw/vendor.qti.hardware.btconfigstore@1.0-impl.so|3097cb00777c2911cff40e323ce3c921923722d8
-vendor/lib64/hw/vendor.qti.hardware.btconfigstore@2.0-impl.so|cfc982fd153084781f540bcc4a31b6b05a9ced19
+vendor/lib64/hw/vendor.qti.hardware.bluetooth_sar@1.1-impl.so|a24970b670e52e3df882a36b957caa81a17f1e90
+vendor/lib64/hw/vendor.qti.hardware.btconfigstore@1.0-impl.so|6d0a838e5aa52773b068f2800b01943a6ae5b209
+vendor/lib64/hw/vendor.qti.hardware.btconfigstore@2.0-impl.so|b25aaa4a7ce7cf72e67de3725d3c8b09aaa5e09e
 vendor/lib64/hw/vendor.qti.hardware.fm@1.0-impl.so|d4025a178a559d3a72f29d57d2404561cdccf48a
 vendor/lib64/hw/vendor.qti.hardware.qteeconnector@1.0-impl.so|56c3fb6402f1444103d17b178dc86641f1b0952a
 vendor/lib64/hw/vulkan.adreno.so|0750daa7dde2bee9533a50d6ceb369affde9cd55
@@ -596,8 +600,8 @@ vendor/lib64/libaudcal.so|5a2fec1304afe9eacb87fbca87a8121fda45ffb7
 vendor/lib64/libaudioalsa.so|5385e8c57f69fe27e7b640aee08b5b2b00d70b86
 vendor/lib64/libaudioparsers.so|506b43e9d5c18e5eeaa18cc734324f0138d7e9cc
 vendor/lib64/libbase64.so|32b01a8f5c352fc4a1cd6c10d1ee3df05d1c1228
-vendor/lib64/libbt-hidlclient.so|ff301380cf3c0ff68d2b7fcda3ba428ebf0a859e
-vendor/lib64/libbtnv.so|0c74a43550b939b9496b03b3285fa950cf560c48
+vendor/lib64/libbt-hidlclient.so|4f238bb08d5dbab9c018d03e47d4f2d43e667532
+vendor/lib64/libbtnv.so|d412e0511c79599cdb010a18f97111e0283759e8
 vendor/lib64/libc2d30_bltlib.so|a9eb5dcac16a17967b7418f7359070e150e519af
 vendor/lib64/libcacertclient.so|3d4d22eda4f1a1284f93d9846c277693c95e8d5f
 vendor/lib64/libcdfw.so|d30410da863c072938ae42ad89fac4f52c5341c7
@@ -697,6 +701,7 @@ vendor/lib64/libsdsprpc.so|bbdf1ef1f78e1d4394953dc2b4e5c3e1f969094a
 vendor/lib64/libsensor1.so|44e7a290b808225e5e3d78f3672c7cdd27e6fa9e
 vendor/lib64/libsensor_reg.so|01d08c542f7beaa253337ec22caddec928a5bf29
 vendor/lib64/libsmemlog.so|64922113802c650f38fa706abf9037f1c3cb1460
+vendor/lib64/libsoc_helper.so|4f00ed77a590817651ea3eb9c93d987ef15bf9e7
 vendor/lib64/libssd.so|a41f48249e7b996652233183d3233fc9aa7b47d2
 vendor/lib64/libsubsystem_control.so|64cebaa5d9530a902f244a8cb984e686a94d1ced
 vendor/lib64/libsynergy_loc_api.so|221a28c056c78491eefcbef00c67de3c9577e7c4
@@ -733,8 +738,8 @@ vendor/lib64/vendor.qti.gnss@3.0.so|a335f366119eadc5531a9d0cf723840a0db09363
 vendor/lib64/vendor.qti.gnss@4.0-service.so|69aae55336aec45a4e30f3270de583a15c75a952
 vendor/lib64/vendor.qti.gnss@4.0.so|28e389ab564d9cb8af42d31007383e81e95419cb
 vendor/lib64/vendor.qti.hardware.alarm@1.0.so;MODULE_SUFFIX=_vendor|23cdd38d2fade0c54e299e7d50d472146957a4eb
-vendor/lib64/vendor.qti.hardware.bluetooth_sar@1.0.so|23706dcfa35cc6f7dee934e13886c19a56a9aa12
-vendor/lib64/vendor.qti.hardware.bluetooth_sar@1.1.so|ece3dafc4447e8302109851c3a6b0d3978b3506d
+vendor/lib64/vendor.qti.hardware.bluetooth_sar@1.0.so|475311f05f103b23654253e1dc86bdc5fcc8809a
+vendor/lib64/vendor.qti.hardware.bluetooth_sar@1.1.so|f191bd8bb067e57a06af89ce2f9a9ea703bb2516
 vendor/lib64/vendor.qti.hardware.cacert@1.0.so|2a6555622677c9c13ddc27250da110a4a8bbe6aa
 vendor/lib64/vendor.qti.hardware.data.cne.internal.api@1.0.so;MODULE_SUFFIX=_vendor|c9a6c15a710c18e017b1588521e8d9bfe03299c8
 vendor/lib64/vendor.qti.hardware.data.cne.internal.constants@1.0.so;MODULE_SUFFIX=_vendor|d1fc68429654511444875068511b9283ceb26aed
