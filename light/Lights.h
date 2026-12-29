@@ -9,7 +9,7 @@
 #include "Devices.h"
 
 #include <aidl/android/hardware/light/BnLights.h>
-#include <atomic>
+#include <condition_variable>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -42,6 +42,7 @@ class Lights : public BnLights {
     std::vector<HwLight> mLights;
 
     std::mutex mMutex;
+    std::condition_variable mBlinkCondition;
 
     HwLightState mLastBattery{};
     HwLightState mLastNotification{};
@@ -49,7 +50,8 @@ class Lights : public BnLights {
 
     // Software blink
     std::thread mBlinkThread;
-    std::atomic<bool> mBlinkRunning{false};
+    bool mBlinkRunning = true;
+    bool mBlinkChanged = false;
 
     bool mBlinkEnabled = false;
     int32_t mBlinkOnMs = 0;
