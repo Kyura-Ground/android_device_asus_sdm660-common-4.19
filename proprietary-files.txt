@@ -6,6 +6,7 @@
 # rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
 # Data, CNE and latency: MWQEM, SLM, connection, dynamic DDS, flow, IWLAN,
 # LCE and latency JARs, CneApp, IWlanService, MWQEM, DSI and netmgr configs
+# TimeService.apk
 # SDM (32/64-bit) - Zebra/helios/helios:14/14-47-12.00-UG-U00-STD-HEL-04/115
 # rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
 # libsdm-color, libsdm-diag, libsdm-disp-vndapis, libsdmextension,
@@ -315,7 +316,7 @@ system_ext/lib64/vendor.qti.latencyaidlservice-V1-ndk.so|ce21c52e5c77e93af5b5c76
 vendor/app/CACertService/CACertService.apk|96d4904107360910acf418e94bdde246fc1283dd
 vendor/app/CneApp/CneApp.apk;REQUIRED=CneApp.libvndfwk_detect_jni.qti_symlink|0704c1bf2b3cc685bdefc937e815a2d480c151c5
 vendor/app/IWlanService/IWlanService.apk|d6941b95560384ccdbf47cf66c952a9d6c7e2752
-vendor/app/TimeService/TimeService.apk|7a30697354bbaeefd9c79cd84d14e0e3e06006df
+vendor/app/TimeService/TimeService.apk|87744a54c248e09b6dfd05791232b021a7d0ee3d
 
 # Vendor - HAL Binaries
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti|5fb0c2184b062039281282baf6543f6bea56a9a8
