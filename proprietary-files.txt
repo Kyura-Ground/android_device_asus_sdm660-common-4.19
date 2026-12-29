@@ -9,6 +9,7 @@
 # TimeService.apk
 # Adreno LLVM: libllvm-qcom.so (32-bit)
 # HIDL manager Java permissions: qti_libpermissions.xml
+# QTI seccomp policy: qti-systemd.policy
 # SDM (32/64-bit) - Zebra/helios/helios:14/14-47-12.00-UG-U00-STD-HEL-04/115
 # rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
 # libsdm-color, libsdm-diag, libsdm-disp-vndapis, libsdmextension,
@@ -425,7 +426,7 @@ vendor/etc/init/vendor.qti.tftp.rc|b27f188cbffba470a4510d50e46ff7c8446c22cb
 
 # Vendor - Seccomp Policies
 vendor/etc/seccomp_policy/imsrtp.policy|fb5f1f63dbc3a002ac0f203cce3b8d3434752fa2
-vendor/etc/seccomp_policy/qti-systemd.policy|2a58603cc00db9a87f3944fee6cfb659e8ac5157
+vendor/etc/seccomp_policy/qti-systemd.policy|62101e12224a939150b35815110b73add965d0b3
 vendor/etc/seccomp_policy/vendor.qti.hardware.dsp.policy|f060101b26d3674bb173e5fc95e118f56a8ac15d
 
 # Vendor - ETC
