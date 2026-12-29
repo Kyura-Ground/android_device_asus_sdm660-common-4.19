@@ -24,6 +24,10 @@
 # HCI service and implementation, Bluetooth SAR, BTConfigStore implementations,
 # libbt-hidlclient, libbtnv and libsoc_helper
 
+# DPM system mode: Honeywell/hon660/hon660:13/96.00.08/0148
+# rexix01/honeywell_hon660_dump@0dd873eac6eeea28df73e383494d56dc58c10cb1
+# dpmd, dpmQmiMgr, framework, TCM client and configuration. Exclude tcmd.
+
 # UIM APKs, JARs and permissions: Honeywell/hon660/hon660:13/96.00.08/0148
 # rexix01/honeywell_hon660_dump@0dd873eac6eeea28df73e383494d56dc58c10cb1
 # Keep the existing API 34 native HIDL bindings and RIL implementation.
@@ -33,7 +37,7 @@ system/etc/permissions/uimremoteclient.xml|2e87392de170dbc02fed65afaecc05d51a7d5
 system/etc/permissions/uimremoteserver.xml|6b5c25ed8ad14bf76213827a6e1900de433f5fb3
 
 # System - Framework
-system/framework/tcmclient.jar|cdd1ea7143a5a7acc3909b5cfa706650179647c7
+system/framework/tcmclient.jar|bf99068d22c67fa08e9954497618d0b825c99e5f
 
 # Product - Apps
 product/app/remoteSimLockAuthentication/remoteSimLockAuthentication.apk|112dcea64b0aeccf42cba294c5d8063708a34f51
@@ -67,7 +71,11 @@ system_ext/app/datastatusnotification/datastatusnotification.apk|753c155d84203aa
 system_ext/app/uceShimService/uceShimService.apk|1f2c815d1d1a26db67cd084daece823ef22fd8b2
 system_ext/app/xdivert/xdivert.apk|89ed7b7f2e40378a6ade8c37cc2d3f4f32c2c308
 
+# System Ext - Binaries
+system_ext/bin/dpmd|b3863173a899bb3f172024495b725f9e26d965a5
+
 # System Ext - Priv Apps
+system_ext/priv-app/dpmserviceapp/dpmserviceapp.apk|ac16ba3164b85b7b2010d4831bc37146d0f857e0
 system_ext/priv-app/ims/ims.apk|28a98e643e2fc9f1e5931078f9f5b77fc908122b
 system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk|734917e026e98812dae64f22975a67737bcfde6c
 
@@ -93,10 +101,13 @@ system_ext/etc/sysconfig/qti_whitelist_system_ext.xml|e34b3affaef4e4ee135cbeec8d
 system_ext/etc/cdma_call_conf.xml|d1ae6bf84ec5b68ea6659d6b0558835af69aa8c0
 system_ext/etc/spn-conf.xml|8689d2dc496af54532d63849ee408c7e82f2cfd6
 
+# System Ext - DPM Configs
+system_ext/etc/dpm/dpm.conf|95e27da8c989e96c6faea6f0697bce11955b62a5|aecddecfcd8891180155934545ec17b8d9c3c403
+
 # System Ext - Framework
 system_ext/framework/ActivityExt.jar|a13713babcd2ac0a9a1896d5e28af0f43b743cfd
 system_ext/framework/audiosphere.jar|cfe651014a70739e4a2a41dc746fa8111f092bde
-system_ext/framework/com.qti.dpmframework.jar|d63bb1c426d5cb54929ee52e594d74f4362f21db
+system_ext/framework/com.qti.dpmframework.jar|0a56461d843103824831df03bca81c93124f5576
 system_ext/framework/com.qualcomm.qti.imscmservice-V2.0-java.jar|dfaf54657b3909f1749eb9d499848abce2394854
 system_ext/framework/com.qualcomm.qti.imscmservice-V2.1-java.jar|b68caff7a033b8542a7591ec1cf20097968aa228
 system_ext/framework/com.qualcomm.qti.imscmservice-V2.2-java.jar|54fa69bfc766b6900c7d93261e0ab8e2c531698a
@@ -109,7 +120,7 @@ system_ext/framework/com.quicinc.cne.api-V1.1-java.jar|3fd54fa1246cc37b523b91371
 system_ext/framework/com.quicinc.cne.constants-V1.0-java.jar|0f4a64cbcc52f0af388ac35affc2e80ca3b27d74
 system_ext/framework/com.quicinc.cne.constants-V2.0-java.jar|2b4bb4c565c12f5be07558abe0f6eb9a290295e7
 system_ext/framework/com.quicinc.cne.constants-V2.1-java.jar|7b7c45c157f7840ed1ec16df764a5e81aacf7716
-system_ext/framework/dpmapi.jar|437878b6f26ec557c61b67e568fee42406ae20c2
+system_ext/framework/dpmapi.jar|cc7cfebc4111b2a39a1ce288505f84b7c90d15b5
 system_ext/framework/qcrilhook.jar|d9778a3f8da09bf25c4905fb4e5d0fd7310f1f42
 system_ext/framework/qti-telephony-common.jar|b56a247d21e72fc7b0b1d5882fb4d99041374dbd
 system_ext/framework/vendor.qti.data.factory-V1.0-java.jar|d5bc0b6dc251feb959d86c7f66040a30deddd4ba
@@ -186,6 +197,9 @@ system_ext/framework/vendor.qti.latency-V2.1-java.jar|fc2f61c6603dd335f8b173e89a
 system_ext/framework/vendor.qti.latency-V2.2-java.jar|a6c6a053f4c9644b6605a0e092a88761bacae75f
 system_ext/framework/vendor.qti.latencyaidlservice-V1-java.jar|fc77703a089e0792d59b982e16af61888a60e66e
 
+# System Ext - Init Scripts
+system_ext/etc/init/dpmd.rc|82002b2c639b046e7972a15bf9a84cb40342c2c5|f8fa70a3b9525f161f778f1f0dbc0a30c460a385
+
 # System Ext - Lib64
 system_ext/lib64/com.qualcomm.qti.dpm.api@1.0.so|02bcf5922126a764f30e2f22e97bc0f8c17b21ca
 system_ext/lib64/com.qualcomm.qti.imscmservice@1.0.so|9cc424dbd024722f282b650dc6151faff7e19335
@@ -211,10 +225,10 @@ system_ext/lib64/lib-imsvt.so|aa6aaee7ec89ccab0a8314f13cdb37b5f4a0b3e4
 system_ext/lib64/lib-imsvtextutils.so|5048a889d3289471ea338b9139053b61f267495a
 system_ext/lib64/lib-imsvtutils.so|80cb83ced3f289e2fe8f444cf0cfd8c2842f4818
 system_ext/lib64/libdiag_system.so|78549e234ce7096368950a240d3a6ee16253d579
-system_ext/lib64/libdpmctmgr.so|34685bfee3293409824db1de9fcdf4e5caae8eb3
-system_ext/lib64/libdpmfdmgr.so|ade48901374ecd5478c1a4ddd29d2ea58a702353
-system_ext/lib64/libdpmframework.so|534d81ee4dc5e863e5da002368bfc7e51ce7b91c
-system_ext/lib64/libdpmtcm.so|a81a7a0adca4e6e7ea0ade61527e20cbd4da4da8
+system_ext/lib64/libdpmctmgr.so|b76d920631a3c798fd7e03a5c3b140cc818a163a
+system_ext/lib64/libdpmfdmgr.so|e591cc3ae73f509c9b15bcc55caeafdc5f071941
+system_ext/lib64/libdpmframework.so|7aba23de49d58120aecb79faa4917b564d41960e
+system_ext/lib64/libdpmtcm.so|db81a40bb45b44949f61b45e3a641ee57f0924ea
 system_ext/lib64/libembmsmmosal.so|156d62b83412e8332ad1ec7ef587163482240a85
 system_ext/lib64/libembmsmmparser_lite.so|f1a306ed6be028826ded258b55ea9c5bf4d88501
 system_ext/lib64/libembmssqlite.so|8e0e77b7e303137d4939135aa1cb9c78a10ddc04
@@ -349,6 +363,7 @@ vendor/bin/adpl|05563c95e490614f5fd26d54fd25997c19cfb01c
 vendor/bin/adsprpcd|cff4409a0fd8788650c0aace2762abb041357e2a
 vendor/bin/cnd|44eb39f4baa0d26b56c21bd881542d4db088f70a
 vendor/bin/cnss-daemon|e7c8548c2d41d0008792f74154e3aedafa880ac1
+vendor/bin/dpmQmiMgr|3c5180512452de3a04ced1d8724968fcf90926d0
 vendor/bin/dspservice|68d41ca160453ef8aa3b2783d679a5e5adae4062
 vendor/bin/hvdcp_opti|7b5ef847d9ad1941383db8d51dd857f52969c4ad
 vendor/bin/ims_rtp_daemon|ec805e6eb6540b793b85b4ed529e111826310ef7
@@ -421,6 +436,7 @@ vendor/etc/init/android.hardware.keymaster@3.0-service-qti.rc|573b7392c899700820
 vendor/etc/init/cnd.rc|3a5183df3479500fb729493bc56c71166fc10bce
 vendor/etc/init/dataadpl.rc|cd4907d9bfd438fe5f5c86f5d6cec590ac0bac2a
 vendor/etc/init/dataqti.rc|6abfd1a850d782adbbb6f42c9d8ca870036b2ad1
+vendor/etc/init/dpmQmiMgr.rc|1538743661a5c48c15cd105beaad20f72953885a|431f729a9f01d9f2f552402a0e1339b5858b7bc4
 vendor/etc/init/ims_rtp_daemon_legacy.rc|104b2a879db4d3dd44e74a3d7f6e69f6972c9129
 vendor/etc/init/imsdatadaemon.rc|29face37c174aebcd1358f7d7ad0bd4baf83063b
 vendor/etc/init/imsqmidaemon.rc|dda16d842b7c65296e97bc9921b723a43b152ba3
@@ -641,7 +657,7 @@ vendor/lib64/libconfigdb.so|4588957364a36adbd71deeb21a50dc230f464892
 vendor/lib64/libcpion.so|b003637dbf1a6f3d1a4271dfdc5c7dc10e094960
 vendor/lib64/libdataitems.so|c91cb8a46678d3053ab35174f78fb3d601fc7a01
 vendor/lib64/libdiag.so|2a3ddc294baf1da4132ae00e83d2e4a806c2a568
-vendor/lib64/libdpmqmihal.so|49fdb6c6b8cf5f677a4046e9af814116a8d39f31
+vendor/lib64/libdpmqmihal.so|829607920727e143c8a9ef478b264e3e5113df8e
 vendor/lib64/libdrmfs.so|5614abef4cd59d76c94c1c6c42276ddc39c81c00
 vendor/lib64/libdrmtime.so|10b57e3f6dddf974924bc90fb620fd4d0505ef89
 vendor/lib64/libdsi_netctrl.so|ee7ca27e24c6edc642ef1aac47382cff537775ee

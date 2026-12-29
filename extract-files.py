@@ -116,6 +116,16 @@ lib_fixups: lib_fixups_user_type = {
 
 # Define the blob fixups
 blob_fixups: blob_fixups_user_type = {
+    'system_ext/etc/dpm/dpm.conf': blob_fixup()
+        .regex_replace(r'\n+\Z', '\n'),
+    'system_ext/etc/init/dpmd.rc': blob_fixup()
+        .regex_replace('/system/system_ext/', '/system_ext/')
+        .regex_replace('    class late_start\n(?!    user root\n)',
+                       '    class late_start\n    user root\n')
+        .regex_replace('oem_2901', 'vendor_qti_diag')
+        .regex_replace(r'\n+\Z', '\n'),
+    'vendor/etc/init/dpmQmiMgr.rc': blob_fixup()
+        .regex_replace('/system/vendor/bin/', '/vendor/bin/'),
 }  # fmt: skip
 
 # Define the module
