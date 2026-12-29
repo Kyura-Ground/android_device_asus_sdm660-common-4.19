@@ -8,32 +8,17 @@
 #include <poll.h>
 #include <cerrno>
 #include <cstring>
+#include <map>
+#include <string_view>
 
 #include <android-base/logging.h>
+#include <android-base/parseint.h>
 #include <android-base/unique_fd.h>
 #include <cutils/uevent.h>
 
 #include "thermalMonitor.h"
 
 #define UEVENT_BUF 1024
-
-#define HYST_FMT "change@/devices/virtual/thermal/thermal_zone%d\n\
-	ACTION=change\n\
-	DEVPATH=/devices/virtual/thermal/thermal_zone%d\n\
-	SUBSYSTEM=thermal\n\
-	NAME=%s\n\
-	TEMP=%d\n\
-	HYST=%d\n\
-	EVENT=%d\n"
-
-#define TRIP_FMT "change@/devices/virtual/thermal/thermal_zone%d\n\
-	ACTION=change\n\
-	DEVPATH=/devices/virtual/thermal/thermal_zone%d\n\
-	SUBSYSTEM=thermal\n\
-	NAME=%s\n\
-	TEMP=%d\n\
-	TRIP=%d\n\
-	EVENT=%d\n"
 
 namespace aidl::android::hardware::thermal::implementation {
 
@@ -100,36 +85,54 @@ void ThermalMonitor::start() {
 }
 
 void ThermalMonitor::parse_and_notify(char *inp_buf, ssize_t len) {
-    int zone_num, temp, trip, ret = 0, event;
-    ssize_t i = 0;
-    char sensor_name[30] = "", buf[UEVENT_BUF] = {0};
+    if (len <= 0 || len >= UEVENT_BUF)
+        return;
 
-    LOG(DEBUG) << "monitor received thermal uevent: " << inp_buf;
+    const char *end = inp_buf + len;
+    const char *field_end = static_cast<const char *>(memchr(inp_buf, '\0', len));
+    if (field_end == nullptr)
+        return;
 
-    while (i < len) {
-        if (i >= UEVENT_BUF) return;
-        ret = snprintf(buf + i, UEVENT_BUF - i, "%s ", inp_buf + i);
-        if (ret == (int)(strlen(inp_buf + i) + 1))
-            i += ret;
-        else
+    std::string_view header(inp_buf, field_end - inp_buf);
+    constexpr std::string_view prefix = "change@/devices/virtual/thermal/thermal_zone";
+    if (header.substr(0, prefix.size()) != prefix ||
+        !::android::base::ParseInt<int>(std::string(header.substr(prefix.size())), nullptr, 0))
+        return;
+
+    std::map<std::string_view, std::string_view> fields;
+    for (const char *field = field_end + 1; field < end; field = field_end + 1) {
+        field_end = static_cast<const char *>(memchr(field, '\0', end - field));
+        if (field_end == nullptr)
+            return;
+        if (field == field_end)
+            continue;
+
+        std::string_view entry(field, field_end - field);
+        size_t separator = entry.find('=');
+        if (separator == std::string_view::npos || separator == 0 ||
+            !fields.emplace(entry.substr(0, separator), entry.substr(separator + 1)).second)
             return;
     }
 
-    if (!strstr(buf, "SUBSYSTEM=thermal"))
+    const auto get_field = [&fields](std::string_view key) -> std::string_view {
+        auto it = fields.find(key);
+        return it == fields.end() ? std::string_view{} : it->second;
+    };
+
+    std::string_view name = get_field("NAME");
+    std::string_view trip = get_field("TRIP");
+    std::string_view hyst = get_field("HYST");
+    int temp = 0;
+    if (get_field("ACTION") != "change" || get_field("SUBSYSTEM") != "thermal" ||
+        get_field("DEVPATH") != header.substr(sizeof("change@") - 1) || name.empty() ||
+        fields.count("TRIP") == fields.count("HYST") ||
+        !::android::base::ParseInt(std::string(get_field("TEMP")), &temp) ||
+        !::android::base::ParseInt<int>(std::string(trip.empty() ? hyst : trip), nullptr) ||
+        !::android::base::ParseInt<int>(std::string(get_field("EVENT")), nullptr))
         return;
 
-    if (strstr(buf, "TRIP=")) {
-        ret = sscanf(buf, TRIP_FMT, &zone_num, &zone_num, sensor_name,
-                     &temp, &trip, &event);
-    } else {
-        ret = sscanf(buf, HYST_FMT, &zone_num, &zone_num, sensor_name,
-                     &temp, &trip, &event);
-    }
-    if (ret <= 0 || ret == EOF) {
-        LOG(ERROR) << "read error:" << ret << ". buf:" << buf;
-        return;
-    }
-    cb(sensor_name, temp);
+    LOG(DEBUG) << "Thermal uevent for " << name << " at " << temp;
+    cb(std::string(name), temp);
 }
 
 }  // namespace aidl::android::hardware::thermal::implementation
