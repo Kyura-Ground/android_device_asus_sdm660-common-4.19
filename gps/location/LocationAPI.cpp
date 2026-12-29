@@ -25,6 +25,42 @@
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
  * IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+/*
+Changes from Qualcomm Innovation Center are provided under the following license:
+
+Copyright (c) 2022, 2023 Qualcomm Innovation Center, Inc. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted (subject to the limitations in the
+disclaimer below) provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+
+    * Neither the name of Qualcomm Innovation Center, Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+NO EXPRESS OR IMPLIED LICENSES TO ANY PARTY'S PATENT RIGHTS ARE
+GRANTED BY THIS LICENSE. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT
+HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED
+WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE
+GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
+IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN
+IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
 #define LOG_NDEBUG 0
 #define LOG_TAG "LocSvc_LocationAPI"
 
@@ -649,10 +685,13 @@ LocationAPI::gnssNiResponse(uint32_t id, GnssNiResponse response)
     pthread_mutex_unlock(&gDataMutex);
 }
 
+// The 4.3 glue library exports the GTP entry points as static OSFramework
+// methods. Use their Android libc++ names, as for getPdnType in GnssAdapter.
 void LocationAPI::enableNetworkProvider() {
     void* libHandle = nullptr;
     enableProviderGetter* setter = (enableProviderGetter*)dlGetSymFromLib(libHandle,
-            "liblocationservice_glue.so", "enableNetworkProvider");
+            "liblocationservice_glue.so",
+            "_ZN11OSFramework21enableNetworkProviderEv");
     if (setter != nullptr) {
         (*setter)();
     } else {
@@ -663,7 +702,8 @@ void LocationAPI::enableNetworkProvider() {
 void LocationAPI::disableNetworkProvider() {
     void* libHandle = nullptr;
     disableProviderGetter* setter = (disableProviderGetter*)dlGetSymFromLib(libHandle,
-            "liblocationservice_glue.so", "disableNetworkProvider");
+            "liblocationservice_glue.so",
+            "_ZN11OSFramework22disableNetworkProviderEv");
     if (setter != nullptr) {
         (*setter)();
     } else {
@@ -675,7 +715,8 @@ void LocationAPI::startNetworkLocation(trackingCallback* callback) {
     void* libHandle = nullptr;
     getSingleNetworkLocationGetter* setter =
             (getSingleNetworkLocationGetter*)dlGetSymFromLib(libHandle,
-            "liblocationservice_glue.so", "startNetworkLocation");
+            "liblocationservice_glue.so",
+            "_ZN11OSFramework20startNetworkLocationEPNSt3__18functionIFv8LocationEEE");
     if (setter != nullptr) {
         (*setter)(callback);
     } else {
@@ -686,7 +727,8 @@ void LocationAPI::startNetworkLocation(trackingCallback* callback) {
 void LocationAPI::stopNetworkLocation(trackingCallback* callback) {
     void* libHandle = nullptr;
     stopNetworkLocationGetter* setter = (stopNetworkLocationGetter*)dlGetSymFromLib(libHandle,
-            "liblocationservice_glue.so", "stopNetworkLocation");
+            "liblocationservice_glue.so",
+            "_ZN11OSFramework19stopNetworkLocationEPNSt3__18functionIFv8LocationEEE");
     if (setter != nullptr) {
         LOC_LOGe("called");
         (*setter)(callback);
@@ -966,7 +1008,8 @@ uint32_t LocationControlAPI::setOptInStatus(bool userConsent) {
     void* libHandle = nullptr;
     uint32_t sessionId = 0;
     setOptInStatusGetter* setter = (setOptInStatusGetter*)dlGetSymFromLib(libHandle,
-            "liblocationservice_glue.so", "setOptInStatus");
+            "liblocationservice_glue.so",
+            "_ZN11OSFramework14setOptInStatusEbPNSt3__18functionIFv13LocationErrorjEEE");
     if (setter != nullptr) {
         sessionId = (*setter)(userConsent, &gData.controlCallbacks.responseCb);
     } else {

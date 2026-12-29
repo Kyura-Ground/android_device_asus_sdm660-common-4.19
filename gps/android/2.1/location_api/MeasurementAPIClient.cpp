@@ -76,8 +76,7 @@ MeasurementAPIClient::MeasurementAPIClient() :
     mGnssMeasurementCbIface(nullptr),
     mGnssMeasurementCbIface_1_1(nullptr),
     mGnssMeasurementCbIface_2_0(nullptr),
-    mGnssMeasurementCbIface_2_1(nullptr),
-    mTracking(false)
+    mGnssMeasurementCbIface_2_1(nullptr)
 {
     LOC_LOGD("%s]: ()", __FUNCTION__);
 }
@@ -87,7 +86,7 @@ MeasurementAPIClient::~MeasurementAPIClient()
     LOC_LOGD("%s]: ()", __FUNCTION__);
 }
 
-void MeasurementAPIClient::clearInterfaces()
+void MeasurementAPIClient::clearInterfacesLocked()
 {
     mGnssMeasurementCbIface = nullptr;
     mGnssMeasurementCbIface_1_1 = nullptr;
@@ -95,92 +94,16 @@ void MeasurementAPIClient::clearInterfaces()
     mGnssMeasurementCbIface_2_1 = nullptr;
 }
 
-// for GpsInterface
-Return<IGnssMeasurement::GnssMeasurementStatus>
-MeasurementAPIClient::measurementSetCallback(const sp<V1_0::IGnssMeasurementCallback>& callback)
-{
-    LOC_LOGD("%s]: (%p)", __FUNCTION__, &callback);
-
-    mMutex.lock();
-    clearInterfaces();
-    mGnssMeasurementCbIface = callback;
-    mMutex.unlock();
-
-    return startTracking();
-}
-
-Return<IGnssMeasurement::GnssMeasurementStatus>
-MeasurementAPIClient::measurementSetCallback_1_1(
-        const sp<V1_1::IGnssMeasurementCallback>& callback,
-        GnssPowerMode powerMode, uint32_t timeBetweenMeasurement)
-{
-    LOC_LOGD("%s]: (%p) (powermode: %d) (tbm: %d)",
-            __FUNCTION__, &callback, (int)powerMode, timeBetweenMeasurement);
-
-    mMutex.lock();
-    clearInterfaces();
-    mGnssMeasurementCbIface_1_1 = callback;
-    mMutex.unlock();
-
-    return startTracking(powerMode, timeBetweenMeasurement);
-}
-
-Return<IGnssMeasurement::GnssMeasurementStatus>
-MeasurementAPIClient::measurementSetCallback_2_0(
-    const sp<V2_0::IGnssMeasurementCallback>& callback,
-    GnssPowerMode powerMode, uint32_t timeBetweenMeasurement)
-{
-    LOC_LOGD("%s]: (%p) (powermode: %d) (tbm: %d)",
-        __FUNCTION__, &callback, (int)powerMode, timeBetweenMeasurement);
-
-    mMutex.lock();
-    clearInterfaces();
-    mGnssMeasurementCbIface_2_0 = callback;
-    mMutex.unlock();
-
-    return startTracking(powerMode, timeBetweenMeasurement);
-}
-
-Return<IGnssMeasurement::GnssMeasurementStatus> MeasurementAPIClient::measurementSetCallback_2_1(
-        const sp<V2_1::IGnssMeasurementCallback>& callback,
-        GnssPowerMode powerMode, uint32_t timeBetweenMeasurement) {
-    LOC_LOGD("%s]: (%p) (powermode: %d) (tbm: %d)",
-        __FUNCTION__, &callback, (int)powerMode, timeBetweenMeasurement);
-
-    mMutex.lock();
-    clearInterfaces();
-    mGnssMeasurementCbIface_2_1 = callback;
-    mMutex.unlock();
-
-    return startTracking(powerMode, timeBetweenMeasurement);
-}
 Return<IGnssMeasurement::GnssMeasurementStatus>
 MeasurementAPIClient::startTracking(
         GnssPowerMode powerMode, uint32_t timeBetweenMeasurement)
 {
-    LocationCallbacks locationCallbacks;
-    memset(&locationCallbacks, 0, sizeof(LocationCallbacks));
+    LocationCallbacks locationCallbacks = {};
     locationCallbacks.size = sizeof(LocationCallbacks);
-
-    locationCallbacks.trackingCb = nullptr;
-    locationCallbacks.batchingCb = nullptr;
-    locationCallbacks.geofenceBreachCb = nullptr;
-    locationCallbacks.geofenceStatusCb = nullptr;
-    locationCallbacks.gnssLocationInfoCb = nullptr;
-    locationCallbacks.gnssNiCb = nullptr;
-    locationCallbacks.gnssSvCb = nullptr;
-    locationCallbacks.gnssNmeaCb = nullptr;
-
-    locationCallbacks.gnssMeasurementsCb = nullptr;
-    if (mGnssMeasurementCbIface_2_1 != nullptr ||
-        mGnssMeasurementCbIface_2_0 != nullptr ||
-        mGnssMeasurementCbIface_1_1 != nullptr ||
-        mGnssMeasurementCbIface != nullptr) {
-        locationCallbacks.gnssMeasurementsCb =
-            [this](GnssMeasurementsNotification gnssMeasurementsNotification) {
-                onGnssMeasurementsCb(gnssMeasurementsNotification);
-            };
-    }
+    locationCallbacks.gnssMeasurementsCb =
+        [this](GnssMeasurementsNotification notification) {
+            onGnssMeasurementsCb(notification);
+        };
 
     locAPISetCallbacks(locationCallbacks);
 
@@ -194,8 +117,8 @@ MeasurementAPIClient::startTracking(
         options.tbm = timeBetweenMeasurement;
     }
 
-    mTracking = true;
-    LOC_LOGD("%s]: start tracking session", __FUNCTION__);
+    LOC_LOGd("(powermode: %d) (tbm %d)", (int)powerMode, timeBetweenMeasurement);
+
     locAPIStartTracking(options);
     return IGnssMeasurement::GnssMeasurementStatus::SUCCESS;
 }
@@ -203,7 +126,10 @@ MeasurementAPIClient::startTracking(
 // for GpsMeasurementInterface
 void MeasurementAPIClient::measurementClose() {
     LOC_LOGD("%s]: ()", __FUNCTION__);
-    mTracking = false;
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        clearInterfacesLocked();
+    }
     locAPIStopTracking();
 }
 
@@ -211,14 +137,12 @@ void MeasurementAPIClient::measurementClose() {
 void MeasurementAPIClient::onGnssMeasurementsCb(
         GnssMeasurementsNotification gnssMeasurementsNotification)
 {
-    LOC_LOGD("%s]: (count: %u active: %d)",
-            __FUNCTION__, gnssMeasurementsNotification.count, mTracking);
-    if (mTracking) {
-        mMutex.lock();
-        sp<V1_0::IGnssMeasurementCallback> gnssMeasurementCbIface = nullptr;
-        sp<V1_1::IGnssMeasurementCallback> gnssMeasurementCbIface_1_1 = nullptr;
-        sp<V2_0::IGnssMeasurementCallback> gnssMeasurementCbIface_2_0 = nullptr;
-        sp<V2_1::IGnssMeasurementCallback> gnssMeasurementCbIface_2_1 = nullptr;
+    sp<V1_0::IGnssMeasurementCallback> gnssMeasurementCbIface = nullptr;
+    sp<V1_1::IGnssMeasurementCallback> gnssMeasurementCbIface_1_1 = nullptr;
+    sp<V2_0::IGnssMeasurementCallback> gnssMeasurementCbIface_2_0 = nullptr;
+    sp<V2_1::IGnssMeasurementCallback> gnssMeasurementCbIface_2_1 = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
         if (mGnssMeasurementCbIface_2_1 != nullptr) {
             gnssMeasurementCbIface_2_1 = mGnssMeasurementCbIface_2_1;
         } else if (mGnssMeasurementCbIface_2_0 != nullptr) {
@@ -228,40 +152,39 @@ void MeasurementAPIClient::onGnssMeasurementsCb(
         } else if (mGnssMeasurementCbIface != nullptr) {
             gnssMeasurementCbIface = mGnssMeasurementCbIface;
         }
-        mMutex.unlock();
+    }
 
-        if (gnssMeasurementCbIface_2_1 != nullptr) {
-            V2_1::IGnssMeasurementCallback::GnssData gnssData;
-            convertGnssData_2_1(gnssMeasurementsNotification, gnssData);
-            auto r = gnssMeasurementCbIface_2_1->gnssMeasurementCb_2_1(gnssData);
-            if (!r.isOk()) {
-                LOC_LOGE("%s] Error from gnssMeasurementCb description=%s",
-                    __func__, r.description().c_str());
-            }
-        } else if (gnssMeasurementCbIface_2_0 != nullptr) {
-            V2_0::IGnssMeasurementCallback::GnssData gnssData;
-            convertGnssData_2_0(gnssMeasurementsNotification, gnssData);
-            auto r = gnssMeasurementCbIface_2_0->gnssMeasurementCb_2_0(gnssData);
-            if (!r.isOk()) {
-                LOC_LOGE("%s] Error from gnssMeasurementCb description=%s",
-                    __func__, r.description().c_str());
-            }
-        } else if (gnssMeasurementCbIface_1_1 != nullptr) {
-            V1_1::IGnssMeasurementCallback::GnssData gnssData;
-            convertGnssData_1_1(gnssMeasurementsNotification, gnssData);
-            auto r = gnssMeasurementCbIface_1_1->gnssMeasurementCb(gnssData);
-            if (!r.isOk()) {
-                LOC_LOGE("%s] Error from gnssMeasurementCb description=%s",
-                    __func__, r.description().c_str());
-            }
-        } else if (gnssMeasurementCbIface != nullptr) {
-            V1_0::IGnssMeasurementCallback::GnssData gnssData;
-            convertGnssData(gnssMeasurementsNotification, gnssData);
-            auto r = gnssMeasurementCbIface->GnssMeasurementCb(gnssData);
-            if (!r.isOk()) {
-                LOC_LOGE("%s] Error from GnssMeasurementCb description=%s",
-                    __func__, r.description().c_str());
-            }
+    if (gnssMeasurementCbIface_2_1 != nullptr) {
+        V2_1::IGnssMeasurementCallback::GnssData gnssData;
+        convertGnssData_2_1(gnssMeasurementsNotification, gnssData);
+        auto r = gnssMeasurementCbIface_2_1->gnssMeasurementCb_2_1(gnssData);
+        if (!r.isOk()) {
+            LOC_LOGE("%s] Error from gnssMeasurementCb description=%s",
+                __func__, r.description().c_str());
+        }
+    } else if (gnssMeasurementCbIface_2_0 != nullptr) {
+        V2_0::IGnssMeasurementCallback::GnssData gnssData;
+        convertGnssData_2_0(gnssMeasurementsNotification, gnssData);
+        auto r = gnssMeasurementCbIface_2_0->gnssMeasurementCb_2_0(gnssData);
+        if (!r.isOk()) {
+            LOC_LOGE("%s] Error from gnssMeasurementCb description=%s",
+                __func__, r.description().c_str());
+        }
+    } else if (gnssMeasurementCbIface_1_1 != nullptr) {
+        V1_1::IGnssMeasurementCallback::GnssData gnssData;
+        convertGnssData_1_1(gnssMeasurementsNotification, gnssData);
+        auto r = gnssMeasurementCbIface_1_1->gnssMeasurementCb(gnssData);
+        if (!r.isOk()) {
+            LOC_LOGE("%s] Error from gnssMeasurementCb description=%s",
+                __func__, r.description().c_str());
+        }
+    } else if (gnssMeasurementCbIface != nullptr) {
+        V1_0::IGnssMeasurementCallback::GnssData gnssData;
+        convertGnssData(gnssMeasurementsNotification, gnssData);
+        auto r = gnssMeasurementCbIface->GnssMeasurementCb(gnssData);
+        if (!r.isOk()) {
+            LOC_LOGE("%s] Error from GnssMeasurementCb description=%s",
+                __func__, r.description().c_str());
         }
     }
 }

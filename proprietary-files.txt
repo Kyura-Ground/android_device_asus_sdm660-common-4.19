@@ -10,6 +10,7 @@
 # Adreno LLVM: libllvm-qcom.so (32-bit)
 # HIDL manager Java permissions: qti_libpermissions.xml
 # QTI seccomp policy: qti-systemd.policy
+# GNSS (64-bit): QTI 4.3 HAL, location services, LOWI, MLID and XTRA
 # SDM (32/64-bit) - Zebra/helios/helios:14/14-47-12.00-UG-U00-STD-HEL-04/115
 # rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
 # libsdm-color, libsdm-diag, libsdm-disp-vndapis, libsdmextension,
@@ -343,9 +344,9 @@ vendor/bin/imsdatadaemon|3b25c03cef374507f21a0e2c84aee17632a89180
 vendor/bin/imsqmidaemon|481387dd4c1da2ec6620e468cd43d19a0304f777
 vendor/bin/imsrcsd|66be2de5d30a00e2fb654ce53a0e9314bb6bcf1f
 vendor/bin/irsc_util|7956c7693d011682628c5d09a5385964872e1931
-vendor/bin/loc_launcher|128da277e104b588f2bee7495cf88305feae70d3
-vendor/bin/lowi-server|00ec6835a4fd708a41d2dc229d9847a987915341
-vendor/bin/mlid|16659e437a2630ac42f9bb55c35dc2c304df739b
+vendor/bin/loc_launcher|6649bda3b6cea06d7fd1cc348611b0edac96b3a1
+vendor/bin/lowi-server|633e113bc4ef99398cbfbbb2054c99756296b2b0
+vendor/bin/mlid|97394fd40af15730352bdb3354346adc0e6a05f4
 vendor/bin/netmgrd|86124ac523ae18dfcb5a9d5c11683cd18d13290b
 vendor/bin/pd-mapper|618950d514e8547df5696727a7adc2d602d7cf85
 vendor/bin/pm-proxy|41df355eb75dfb69b07083a37c3745dd6d084b36
@@ -360,7 +361,7 @@ vendor/bin/rmt_storage|87a5c1f40c0d0c4544e2c006d050aa5325bdd913
 vendor/bin/ssgqmigd|e8e90aa165ace56c840f0173afbc05a30d9bf228
 vendor/bin/tftp_server|f5d9f467db80692bb8174f767d2ac718ee234675
 vendor/bin/time_daemon|22bc64c60ba3c60ae91b1dbd68eed75eff6e12e3
-vendor/bin/xtra-daemon|f13e1bcbefa926496b9a04b8ed502c8df06652ef
+vendor/bin/xtra-daemon|a3b721967937d56af25983f8f209be51fc1de358
 
 # Vendor - CNE Configs
 vendor/etc/cne/mwqem.conf|c42ad47b34b511075e5dfb9047d32f881fe0c159
@@ -432,7 +433,7 @@ vendor/etc/seccomp_policy/vendor.qti.hardware.dsp.policy|f060101b26d3674bb173e5f
 # Vendor - ETC
 vendor/etc/gpfspath_oem_config.xml|7aeade35b0bbe27530f6aca8c1ed5192a7acf59d
 vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.3-service.widevine.xml|ebebcf8f367641480cf7d512fc06e6ab777527be
-vendor/etc/vintf/manifest/vendor.qti.gnss@4.0-service.xml|6514b13f55abc0acc28e004c35ff93fb972d61a9
+vendor/etc/vintf/manifest/vendor.qti.gnss@4.3-service.xml|7595c487d8096e8f759d3025c3ee59d351b42709
 
 # Vendor - EGL Libraries (32-bit)
 vendor/lib/egl/eglSubDriverAndroid.so|501f7cf3ec55d4ded5f5921e4fe0a0822d077d46
@@ -555,7 +556,7 @@ vendor/lib64/hw/android.hardware.gatekeeper@1.0-impl-qti.so|ea711a5b351b2d70f42a
 vendor/lib64/hw/android.hardware.keymaster@3.0-impl-qti.so|ce2b3776fb2e69f893cab0c2fda751b493b1a7be
 vendor/lib64/hw/com.dsi.ant@1.0-impl.so|d81c62439958c309c34bc96bf63232fa3a6481b5
 vendor/lib64/hw/sensors.sdm660_64.so|1bc8482e9059ca649c341f85ed0db433c18e7195
-vendor/lib64/hw/vendor.qti.gnss@4.0-impl.so|eb204e0b4212de630434c50f8fde897d4b1b640d
+vendor/lib64/hw/vendor.qti.gnss@4.3-impl.so|5559404e0cb23e9ec8913ec887d86bd02b676060
 vendor/lib64/hw/vendor.qti.hardware.alarm@1.0-impl.so|9903e0919bb341f545ac7a98267c59230695d7ad
 vendor/lib64/hw/vendor.qti.hardware.bluetooth_sar@1.1-impl.so|a24970b670e52e3df882a36b957caa81a17f1e90
 vendor/lib64/hw/vendor.qti.hardware.btconfigstore@1.0-impl.so|6d0a838e5aa52773b068f2800b01943a6ae5b209
@@ -616,8 +617,8 @@ vendor/lib64/libbt-hidlclient.so|4f238bb08d5dbab9c018d03e47d4f2d43e667532
 vendor/lib64/libbtnv.so|d412e0511c79599cdb010a18f97111e0283759e8
 vendor/lib64/libc2d30_bltlib.so|a9eb5dcac16a17967b7418f7359070e150e519af
 vendor/lib64/libcacertclient.so|3d4d22eda4f1a1284f93d9846c277693c95e8d5f
-vendor/lib64/libcdfw.so|d30410da863c072938ae42ad89fac4f52c5341c7
-vendor/lib64/libcdfw_remote_api.so|b918a02abb1a37168879af482843ebe5e59b42bf
+vendor/lib64/libcdfw.so|7525c6dc68c631e8e2d76140da96c8fa6c19f2cb
+vendor/lib64/libcdfw_remote_api.so|7c3b6eb3874edf864441b29ce60289dc01bdcb2c
 vendor/lib64/libcdsp_default_listener.so|fdd9893e7e95a98ec953ac32d3a2a5918b28ef82
 vendor/lib64/libcdsprpc.so|4688f68c303a4def9c01549621f223283fc8ca12
 vendor/lib64/libcne.so|01542392f828196bddb114008dcb6c6129108844
@@ -626,7 +627,7 @@ vendor/lib64/libcneoplookup.so|6d6d4c011055b928db1af56e810cacc392124d17
 vendor/lib64/libcneqmiutils.so|f38d86aecbef4b5d54bfdd9824fc9b2e82067510
 vendor/lib64/libconfigdb.so|4588957364a36adbd71deeb21a50dc230f464892
 vendor/lib64/libcpion.so|b003637dbf1a6f3d1a4271dfdc5c7dc10e094960
-vendor/lib64/libdataitems.so|8beacec3b50b7fede1a3af1af483f7715e8c5d2d
+vendor/lib64/libdataitems.so|c91cb8a46678d3053ab35174f78fb3d601fc7a01
 vendor/lib64/libdiag.so|2a3ddc294baf1da4132ae00e83d2e4a806c2a568
 vendor/lib64/libdpmqmihal.so|49fdb6c6b8cf5f677a4046e9af814116a8d39f31
 vendor/lib64/libdrmfs.so|5614abef4cd59d76c94c1c6c42276ddc39c81c00
@@ -641,21 +642,22 @@ vendor/lib64/libgsl.so|d39c92144b3bde0a15be1a0c9599ee957e3f79c0
 vendor/lib64/libhdcpsrm.so|0724f807d63b6f21fffb01bb65ca1433dfc1405b
 vendor/lib64/libhdr_tm.so|d8b25ba8b8f8a157b2a6f9ba6fb0d89a96dd4030
 vendor/lib64/libidl.so|278a7c6bcd86b18413b6fdc393413ad46f1ead69
-vendor/lib64/libizat_client_api.so|930905ce9f53fd143d8d203e20c3d97e3e6bd26e
-vendor/lib64/libizat_core.so|6016717da42d2cc4e8ec0cd3c1219a28d69e4f84
+vendor/lib64/libizat_client_api.so|4b7fa78decfcbaba9ff5a4c2c8477fb2c953d87f
+vendor/lib64/libizat_core.so|d1db133f098118c81173bcc1c34679003097cb23
 vendor/lib64/libjnihelper.so|2b2affbfe1b17b15de964c716ce0b61d4e04deb4
 vendor/lib64/libkeymasterdeviceutils.so|6fd0b0e1b30c4e6c5272794896306596880c657b
 vendor/lib64/libkeymasterprovision.so|d6c95d3543c707df133d50764f647e5f07adb82b
 vendor/lib64/libkeymasterutils.so|2392abef423c0610d9625670f1ff3063532e9bc1
-vendor/lib64/liblbs_core.so|6fd985e96706eb6ab78f2aff766325875e795adc
+vendor/lib64/liblbs_core.so|19031688e6988993bc1d80fe4e9a55b067955fa5
 vendor/lib64/libllvm-glnext.so|b7f8cb7a5ab0056322cecce80172aff7c3decf0c
 vendor/lib64/libllvm-qcom.so|b55e4fbe013caee2357f77397be052db5d9e4484
-vendor/lib64/libloc_api_v02.so|60ba64f9eaee79f165b239fac4573030bb843260
-vendor/lib64/libloc_socket.so|1bb09627cbb83816debd214f755554cb85faf77a
-vendor/lib64/liblocationservice.so|f8ceb3124745631f05ba3d68013edbd718c91b9a
-vendor/lib64/liblocationservice_glue.so|685e6f5c869b960cba7ba8aed75aca75771e382d
-vendor/lib64/liblowi_client.so|30c94bc7c305ac530b312fc0dbfecd1e53ff3af5
-vendor/lib64/liblowi_wifihal.so|a97b0d19da82b70b35c18223e5482f0502b2f3fc
+vendor/lib64/libloc_api_v02.so|26e1c122827c3610c0bc7f5b90cea7c5694bf258
+vendor/lib64/libloc_api_wds.so|ca3f12a7db369c395cd418894f279e10b14971a5
+vendor/lib64/libloc_socket.so|6cc90671fc29ee068018505a43eee15aa595493d
+vendor/lib64/liblocationservice.so|370031f0346df471bcc234fc42403db3cf01816a
+vendor/lib64/liblocationservice_glue.so|6ad580d8eaab482b2c5a21090623552a5653d23a
+vendor/lib64/liblowi_client.so|c4a5bc832e179fcc266ca1ffb3409b57de9ac7a1
+vendor/lib64/liblowi_wifihal.so|46cd240c9bb0f3fb35ab9a81218878f211180615
 vendor/lib64/liblqe.so|b51a79d2d1532bc6db741423391966484cb4c26d
 vendor/lib64/libmdmdetect.so|174cab27824c53eec11642e062623686e0e67d12
 vendor/lib64/libmdsprpc.so|7c63c27e5549e02b1c5434fa114ab829bdee38e3
@@ -716,7 +718,7 @@ vendor/lib64/libsmemlog.so|64922113802c650f38fa706abf9037f1c3cb1460
 vendor/lib64/libsoc_helper.so|4f00ed77a590817651ea3eb9c93d987ef15bf9e7
 vendor/lib64/libssd.so|a41f48249e7b996652233183d3233fc9aa7b47d2
 vendor/lib64/libsubsystem_control.so|64cebaa5d9530a902f244a8cb984e686a94d1ced
-vendor/lib64/libsynergy_loc_api.so|221a28c056c78491eefcbef00c67de3c9577e7c4
+vendor/lib64/libsynergy_loc_api.so|644b078cebf666a9a89e0b5e60f6ec30b48820af
 vendor/lib64/libsysmon_cdsp_skel.so|d84cc18b220ece72091fc366903a2d24bfdd2bba
 vendor/lib64/libsystem_health_mon.so|727a6531ac2f4406660ea82ea1bee88148273f63
 vendor/lib64/libthermalclient.so|4be5c7fd77a30758716a2ab65aae70fa60639177
@@ -727,7 +729,7 @@ vendor/lib64/libwms.so|d6f8c42c15ecdf237b7007bca0bb3bc116518d5c
 vendor/lib64/libwqe.so|f4c4147a706c87ba834ded08e96503f67665a993
 vendor/lib64/libwvhidl.so|a5d0be42917401316a5c6b451eba6dfc95bf9284
 vendor/lib64/libxml.so|3a44eaa4d74f196b14375ce0f9d485e79b03aee9
-vendor/lib64/libxtadapter.so|f9f3df8383efea20c4bbad483695e7ab63ca7728
+vendor/lib64/libxtadapter.so|7ade076b241dcf16ef16ec7f465c2529207f539f
 vendor/lib64/qcrilHalMarshal.so|708978b24f14c99ecf194f641122a42afb50eb08
 vendor/lib64/qcril_hal_client.so|8e828275080f88569d0f0d9118b2a5366a81754d
 vendor/lib64/qcrild_librilutils.so|c3f478e2b9dcb269978bffdd55c3feeb1dfb121a
@@ -741,14 +743,17 @@ vendor/lib64/vendor.qti.data.factory@2.3.so;MODULE_SUFFIX=_vendor|42936486938856
 vendor/lib64/vendor.qti.data.mwqem@1.0.so;MODULE_SUFFIX=_vendor|eb1f5ef44be68f04e28638a5855f80e9ff8a9a86
 vendor/lib64/vendor.qti.data.mwqemaidlservice-V1-ndk.so;MODULE_SUFFIX=_vendor|da70375b61a7a70d2e3462dc7350f56a21aa93a9
 vendor/lib64/vendor.qti.data.slm@1.0.so;MODULE_SUFFIX=_vendor|48007174ba3dbbea268c25404ed12a9f7fecdc6b
-vendor/lib64/vendor.qti.gnss@1.0.so|af6f7e76eb5b37597cba31a49211401ccc4a860f
-vendor/lib64/vendor.qti.gnss@1.1.so|702ed74ecc8e45d6950577a4262104144cc09b79
-vendor/lib64/vendor.qti.gnss@1.2.so|023bb679eb5b3bcac8735b34b1feb325a6a5e503
-vendor/lib64/vendor.qti.gnss@2.0.so|21c16ca85f28e2adfb9b26dfe70f14319156e4a6
-vendor/lib64/vendor.qti.gnss@2.1.so|bb73215068f26c692dc453517a91fc8878cbbcdf
-vendor/lib64/vendor.qti.gnss@3.0.so|a335f366119eadc5531a9d0cf723840a0db09363
-vendor/lib64/vendor.qti.gnss@4.0-service.so|69aae55336aec45a4e30f3270de583a15c75a952
-vendor/lib64/vendor.qti.gnss@4.0.so|28e389ab564d9cb8af42d31007383e81e95419cb
+vendor/lib64/vendor.qti.gnss@1.0.so|9388694c9e2c292287bbb51b645cb1f6bcbe88b4
+vendor/lib64/vendor.qti.gnss@1.1.so|8bd79b518b15b8216ea7beb12846267c1edb582f
+vendor/lib64/vendor.qti.gnss@1.2.so|64afa45e69831516dc7fbbb382cda79f4ef7de4b
+vendor/lib64/vendor.qti.gnss@2.0.so|8ab22790a4086f1ae0c3cd18d237c8e820a7dc0e
+vendor/lib64/vendor.qti.gnss@2.1.so|7e97718b48e7df118414483310f833e54753ef23
+vendor/lib64/vendor.qti.gnss@3.0.so|883eb889c549afa3370b306acff45d1e33e735a1
+vendor/lib64/vendor.qti.gnss@4.0.so|3850690bd4c45b1a9240771af827be49c168dd5b
+vendor/lib64/vendor.qti.gnss@4.1.so|90783aa82a75b2f916958be8f2dbee777fe5c0ed
+vendor/lib64/vendor.qti.gnss@4.2.so|3d509be88474d7f6b500773cafd41deaddd1f5c5
+vendor/lib64/vendor.qti.gnss@4.3-service.so|d89dd6420af16f66922eb2af7a2e64237ab939ae
+vendor/lib64/vendor.qti.gnss@4.3.so|7a4ccdf33b42b045d22da2633ccac333873d182b
 vendor/lib64/vendor.qti.hardware.alarm@1.0.so;MODULE_SUFFIX=_vendor|23cdd38d2fade0c54e299e7d50d472146957a4eb
 vendor/lib64/vendor.qti.hardware.bluetooth_sar@1.0.so|475311f05f103b23654253e1dc86bdc5fcc8809a
 vendor/lib64/vendor.qti.hardware.bluetooth_sar@1.1.so|f191bd8bb067e57a06af89ce2f9a9ea703bb2516

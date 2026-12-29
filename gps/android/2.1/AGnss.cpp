@@ -51,9 +51,6 @@ void AGnss::statusCb(AGpsExtType type, LocAGpsStatusValue status) {
     V2_0::IAGnssCallback::AGnssType  aType;
     IAGnssCallback::AGnssStatusValue aStatus;
 
-    // cache the AGps Type
-    mType = type;
-
     switch (type) {
     case LOC_AGPS_TYPE_SUPL:
         aType = IAGnssCallback::AGnssType::SUPL;
@@ -87,8 +84,14 @@ void AGnss::statusCb(AGpsExtType type, LocAGpsStatusValue status) {
         return;
     }
 
-    if (mAGnssCbIface != nullptr) {
-        auto r = mAGnssCbIface->agnssStatusCb(aType, aStatus);
+    sp<IAGnssCallback> aGnssCbIface;
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        mType = type;
+        aGnssCbIface = mAGnssCbIface;
+    }
+    if (aGnssCbIface != nullptr) {
+        auto r = aGnssCbIface->agnssStatusCb(aType, aStatus);
         if (!r.isOk()) {
             LOC_LOGw("Error invoking AGNSS status cb %s", r.description().c_str());
         }
@@ -105,8 +108,10 @@ Return<void> AGnss::setCallback(const sp<V2_0::IAGnssCallback>& callback) {
         return Void();
     }
 
-    // Save the interface
-    mAGnssCbIface = callback;
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        mAGnssCbIface = callback;
+    }
 
     AgpsCbInfo cbInfo = {};
     cbInfo.statusV4Cb = (void*)agnssStatusIpV4Cb;
@@ -146,10 +151,15 @@ Return<bool> AGnss::dataConnOpen(uint64_t /*networkHandle*/, const hidl_string& 
         return false;
     }
 
+    AGpsExtType type;
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        type = mType;
+    }
     std::string apnString(apn.c_str());
     // During Emergency SUPL, an apn name of "sos" means that no
     // apn was found, like in the simless case, so apn is cleared
-    if (LOC_AGPS_TYPE_SUPL_ES == mType && "sos" == apnString) {
+    if (LOC_AGPS_TYPE_SUPL_ES == type && "sos" == apnString) {
         LOC_LOGD("dataConnOpen APN name = [sos] cleared");
         apnString.clear();
     }
