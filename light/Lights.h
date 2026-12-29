@@ -42,7 +42,6 @@ class Lights : public BnLights {
     std::vector<HwLight> mLights;
 
     std::mutex mMutex;
-    int64_t mLastApplyMs;
 
     HwLightState mLastBattery{};
     HwLightState mLastNotification{};
