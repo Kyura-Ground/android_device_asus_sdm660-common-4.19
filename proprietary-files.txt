@@ -24,19 +24,47 @@
 # HCI service and implementation, Bluetooth SAR, BTConfigStore implementations,
 # libbt-hidlclient, libbtnv and libsoc_helper
 
+# UIM APKs, JARs and permissions: Honeywell/hon660/hon660:13/96.00.08/0148
+# rexix01/honeywell_hon660_dump@0dd873eac6eeea28df73e383494d56dc58c10cb1
+# Keep the existing API 34 native HIDL bindings and RIL implementation.
+
+# System - Permissions
+system/etc/permissions/uimremoteclient.xml|2e87392de170dbc02fed65afaecc05d51a7d5168
+system/etc/permissions/uimremoteserver.xml|6b5c25ed8ad14bf76213827a6e1900de433f5fb3
+
 # System - Framework
 system/framework/tcmclient.jar|cdd1ea7143a5a7acc3909b5cfa706650179647c7
+
+# Product - Apps
+product/app/remoteSimLockAuthentication/remoteSimLockAuthentication.apk|112dcea64b0aeccf42cba294c5d8063708a34f51
+product/app/remotesimlockservice/remotesimlockservice.apk|c84046d09d3e0adcc48a27e8a2427fd6783d1127
+product/app/uimgbaservice/uimgbaservice.apk|62027420ac15d58def5ee0d3f178f501200d1603
+product/app/uimlpaservice/uimlpaservice.apk|3ae6085f2173687769d8ea8d1ded498d3beebc87
+product/app/uimremoteclient/uimremoteclient.apk|fb9e90e89f6cf5e8cd7f9bbe3d61fddf67cfc21a
+product/app/uimremoteserver/uimremoteserver.apk|2283122779d2e4598cc992e0a20349d798eb0d0e
+
+# Product - Permissions
+product/etc/permissions/RemoteSimlock.xml|2496b81a85c2d86cbde7ec44458c97f76478f52e
+product/etc/permissions/RemoteSimlockManager.xml|5b459346f2de36f0632154c42cb16b8db03c2920
+product/etc/permissions/UimGba.xml|03eb0916550720f168c4f66acdc3fc4abf9993ef
+product/etc/permissions/UimGbaManager.xml|b57f4d048d860d27367df0f0feee6cc78991dfe3
+product/etc/permissions/UimService.xml|cb32679d345f98d5b8ec175c5c3429a2e3718882
+product/etc/permissions/lpa.xml|cd9d14c6022ca046cd1de1157b06fe64b6e4c524
+
+# Product - Framework
+product/framework/remotesimlockmanagerlibrary.jar|81ace93a80bc783946c160d902aee8657e15fcd0
+product/framework/uimgbalibrary.jar|59841d100ebe3cbd0cca419dd90952368a47f7d7
+product/framework/uimgbamanagerlibrary.jar|470513f79c19fa08203bd7fddacae94eb6ae0144
+product/framework/uimlpalibrary.jar|08df9bcfef35590eec1f4dd2cf02ef158907a51c
+product/framework/uimremoteclientlibrary.jar|f9fd59dbccda2766977032207c3ea152c2931edf
+product/framework/uimremoteserverlibrary.jar|27d9ab883af20be6bfec7b2f53aaca80b39185a1
+product/framework/uimremotesimlocklibrary.jar|92b9784f1182074d941c46d540578bb103581089
+product/framework/uimservicelibrary.jar|496a3d686e5e9674b6980a60e840282ae13a6401
 
 # System Ext - Apps
 system_ext/app/QtiTelephonyService/QtiTelephonyService.apk|d2624c0c9e7f4b693d798a7baff9f8610584b4b3
 system_ext/app/datastatusnotification/datastatusnotification.apk|753c155d84203aa2cb449e3163a2acde81a190c6
-system_ext/app/remoteSimLockAuthentication/remoteSimLockAuthentication.apk|b94b92fe4945e2397769c0c532292835d5555db2
-system_ext/app/remotesimlockservice/remotesimlockservice.apk|ee57aef8dc460f9597ddf5c08639d4d7388fc514
 system_ext/app/uceShimService/uceShimService.apk|1f2c815d1d1a26db67cd084daece823ef22fd8b2
-system_ext/app/uimgbaservice/uimgbaservice.apk|8274ebfc8be1db6f1358579c8084c833067b4023
-system_ext/app/uimlpaservice/uimlpaservice.apk|dfaa7e28fec03df2a9acd1fa4f3fb794e6782db2
-system_ext/app/uimremoteclient/uimremoteclient.apk|e8bda4e20c63d0ea2fb03f4134eb6905f23e8b52
-system_ext/app/uimremoteserver/uimremoteserver.apk|dd60c97adcb055697dc9ae44da2dfa9e89fb62ae
 system_ext/app/xdivert/xdivert.apk|89ed7b7f2e40378a6ade8c37cc2d3f4f32c2c308
 
 # System Ext - Priv Apps
@@ -44,11 +72,6 @@ system_ext/priv-app/ims/ims.apk|28a98e643e2fc9f1e5931078f9f5b77fc908122b
 system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk|734917e026e98812dae64f22975a67737bcfde6c
 
 # System Ext - Permissions
-system_ext/etc/permissions/RemoteSimlock.xml|4232db05c6ad81466c7bad8816d7f5428672704c
-system_ext/etc/permissions/RemoteSimlockManager.xml|66080efd74f7c85922e248087434bfbb6b1b18a0
-system_ext/etc/permissions/UimGba.xml|50859c150aa2c5b9f2de40ce6ff68f8d201c77b6
-system_ext/etc/permissions/UimGbaManager.xml|38abcdb5cdb43a30e55044887b53107af4133b04
-system_ext/etc/permissions/UimService.xml|1ae50bdfe1ba181bbe2a5bf02249dec5b1930a68
 system_ext/etc/permissions/audiosphere.xml|015ad7be4921039238bfa3d34d052d752453e49c
 system_ext/etc/permissions/com.qti.dpmframework.xml|c4b7ad0879d00c1eba4f3fe3a88ddb8aa153629a
 system_ext/etc/permissions/com.qualcomm.qcrilmsgtunnel.xml|233f4f01302ed0d89067cbd25624fae045930c79
@@ -56,15 +79,12 @@ system_ext/etc/permissions/com.qualcomm.qti.imscmservice-V2.0-java.xml|bd9fc166b
 system_ext/etc/permissions/com.qualcomm.qti.imscmservice-V2.1-java.xml|b40fc74f7d5e58b4e918f952b89a79cf2a5c4088
 system_ext/etc/permissions/com.qualcomm.qti.imscmservice-V2.2-java.xml|bfceff47fb0b55a418bed71de6050d876a776ac7
 system_ext/etc/permissions/dpmapi.xml|255903759a60a31c0876ec004e74554c753270fe
-system_ext/etc/permissions/lpa.xml|616bb190e6020c307049932346e55a7363dfee34
 system_ext/etc/permissions/org_codeaurora_ims.xml|43e2605637a95b0817f290fd229f7979f9c5c27a
 system_ext/etc/permissions/qcrilhook.xml|30397e293b2c40e6b7a1d11c2a615cdd05de625a
 system_ext/etc/permissions/qti_libpermissions.xml|593bcb72cce68ceb0a70f50bcae7d460114e7c62
 system_ext/etc/permissions/qti_permissions.xml|e6ff4572352b1a4f91b6b9d7cbb1cad9924410a0
 system_ext/etc/permissions/telephony_system-ext_privapp-permissions-qti.xml|0c2f4ac9156b94c3cf969b3790f33653bc110560
 system_ext/etc/permissions/telephonyservice.xml|b7831598d3c19c6ce4ef431d1cc44d94c3c35a8d
-system_ext/etc/permissions/uimremoteclient.xml|e495591644efcac1310cfb065088c3b9709ab511
-system_ext/etc/permissions/uimremoteserver.xml|99e292b0d73718a89a586f9803205dac014ff508
 
 # System Ext - Sysconfig
 system_ext/etc/sysconfig/qti_whitelist_system_ext.xml|e34b3affaef4e4ee135cbeec8d7c3e8c6cfd65ce
@@ -92,14 +112,6 @@ system_ext/framework/com.quicinc.cne.constants-V2.1-java.jar|7b7c45c157f7840ed1e
 system_ext/framework/dpmapi.jar|437878b6f26ec557c61b67e568fee42406ae20c2
 system_ext/framework/qcrilhook.jar|d9778a3f8da09bf25c4905fb4e5d0fd7310f1f42
 system_ext/framework/qti-telephony-common.jar|b56a247d21e72fc7b0b1d5882fb4d99041374dbd
-system_ext/framework/remotesimlockmanagerlibrary.jar|964306688a3062d0ec507e471d2f4a1a1911e765
-system_ext/framework/uimgbalibrary.jar|60a64011ce419cd980aaa58bfe131b79ff616b69
-system_ext/framework/uimgbamanagerlibrary.jar|881baefa00e98f7d25ed33b7ec69e1f0eb821039
-system_ext/framework/uimlpalibrary.jar|b65628aec6207b522bdbb0d7799afd09bf58ed7b
-system_ext/framework/uimremoteclientlibrary.jar|a7f2f07c349d9a6734f4e62f120106816ffce7cc
-system_ext/framework/uimremoteserverlibrary.jar|84cff2db144932374189bbe0168970d4b7aac674
-system_ext/framework/uimremotesimlocklibrary.jar|d0be1e72b13ffb6d29ebdac5090a0d5986edd2ba
-system_ext/framework/uimservicelibrary.jar|9b378e397c46451a1c5a1a9e687b2c698916452c
 system_ext/framework/vendor.qti.data.factory-V1.0-java.jar|d5bc0b6dc251feb959d86c7f66040a30deddd4ba
 system_ext/framework/vendor.qti.data.factory-V2.0-java.jar|0446d16f95b2a629faecd3f82d1c7d7ba49de80a
 system_ext/framework/vendor.qti.data.factory-V2.1-java.jar|456c4f8f02c7fd3dab00720c51e1859f1df029ab
