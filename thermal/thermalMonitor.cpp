@@ -6,12 +6,12 @@
 
 #include <unistd.h>
 #include <poll.h>
-#include <sys/socket.h>
-#include <linux/types.h>
-#include <linux/netlink.h>
+#include <cerrno>
 #include <cstring>
 
 #include <android-base/logging.h>
+#include <android-base/unique_fd.h>
+#include <cutils/uevent.h>
 
 #include "thermalMonitor.h"
 
@@ -41,50 +41,41 @@ using parseCB = std::function<void(char *inp_buf, ssize_t len)>;
 using pollCB = std::function<bool()>;
 
 void thermal_monitor_uevent(const parseCB &parse_cb, const pollCB &stopPollCB) {
-    struct pollfd pfd;
-    char buf[UEVENT_BUF] = {0};
-    int sz = 64 * 1024;
-    struct sockaddr_nl nls;
-
-    memset(&nls, 0, sizeof(nls));
-    nls.nl_family = AF_NETLINK;
-    nls.nl_pid = getpid();
-    nls.nl_groups = 0xffffffff;
-
-    pfd.events = POLLIN;
-    pfd.fd = socket(PF_NETLINK, SOCK_DGRAM | SOCK_CLOEXEC,
-                    NETLINK_KOBJECT_UEVENT);
-    if (pfd.fd < 0) {
-        LOG(ERROR) << "socket creation error:" << errno;
+    ::android::base::unique_fd fd(uevent_open_socket(64 * 1024, true));
+    if (fd.get() < 0) {
+        PLOG(ERROR) << "Cannot open thermal uevent socket";
         return;
     }
 
-    setsockopt(pfd.fd, SOL_SOCKET, SO_RCVBUF, &sz, sizeof(sz));
-    if (bind(pfd.fd, (struct sockaddr *)&nls, sizeof(nls)) < 0) {
-        close(pfd.fd);
-        LOG(ERROR) << "socket bind failed:" << errno;
-        return;
-    }
+    struct pollfd pfd = {fd.get(), POLLIN, 0};
+    char buf[UEVENT_BUF];
     LOG(DEBUG) << "Listening for uevent";
 
     while (!stopPollCB()) {
-        ssize_t len;
-        int err;
-
-        err = poll(&pfd, 1, -1);
-        if (err == -1) {
-            LOG(ERROR) << "Error in uevent poll.";
+        if (poll(&pfd, 1, -1) < 0) {
+            if (errno == EINTR)
+                continue;
+            PLOG(ERROR) << "Error in uevent poll";
             break;
         }
-        if (stopPollCB()) {
-            LOG(INFO) << "Exiting uevent monitor";
-            return;
+        if (stopPollCB())
+            break;
+        if (!(pfd.revents & POLLIN)) {
+            LOG(ERROR) << "Unexpected thermal uevent socket state";
+            break;
         }
-        len = recv(pfd.fd, buf, sizeof(buf) - 1, MSG_DONTWAIT);
-        if (len == -1) {
-            LOG(ERROR) << "uevent read failed:" << errno;
+
+        ssize_t len = uevent_kernel_multicast_recv(fd.get(), buf, sizeof(buf));
+        if (len <= 0) {
+            if (len < 0)
+                PLOG(ERROR) << "Cannot read thermal uevent";
             continue;
         }
+        if (static_cast<size_t>(len) >= sizeof(buf)) {
+            LOG(WARNING) << "Discarding oversized thermal uevent";
+            continue;
+        }
+
         buf[len] = '\0';
         parse_cb(buf, len);
     }
