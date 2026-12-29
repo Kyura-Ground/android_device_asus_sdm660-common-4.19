@@ -7,6 +7,7 @@
 # Data, CNE and latency: MWQEM, SLM, connection, dynamic DDS, flow, IWLAN,
 # LCE and latency JARs, CneApp, IWlanService, MWQEM, DSI and netmgr configs
 # TimeService.apk
+# Adreno LLVM: libllvm-qcom.so (32-bit)
 # SDM (32/64-bit) - Zebra/helios/helios:14/14-47-12.00-UG-U00-STD-HEL-04/115
 # rexix01/zebra_helios_dump@8f40e7d9611d1c52c8f869d4a4863e2665cbb285
 # libsdm-color, libsdm-diag, libsdm-disp-vndapis, libsdmextension,
@@ -505,7 +506,7 @@ vendor/lib/libkeymasterdeviceutils.so|a0de8c0055d2cfac9202d8eef88854c1e9795ff4
 vendor/lib/libkeymasterprovision.so|c16328226bb07371a4928906bd70888bbee27895
 vendor/lib/libkeymasterutils.so|a2f7e894af47c33c8bf700b5a1e0a676196affde
 vendor/lib/libllvm-glnext.so|821440a54f02c2ed401f0ac646475cb6e8fc171f
-vendor/lib/libllvm-qcom.so|8fd3c7d00f8ead582722be57a997ff25ef50558a
+vendor/lib/libllvm-qcom.so|c06529a517ac14d22c098eb1d8269cadab99e63b
 vendor/lib/libmdmdetect.so|4605f4badf8aaafbb2f64d7623b4355eb1a50093
 vendor/lib/libmdsprpc.so|5a38a2d023f3cccd30b37d9533125c98832b9571
 vendor/lib/libmmosal.so;MODULE_SUFFIX=_vendor|400faa144d8ba5529fbab317d82b00abda16abe6
