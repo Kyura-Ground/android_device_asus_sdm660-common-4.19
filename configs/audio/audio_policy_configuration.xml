@@ -391,6 +391,9 @@
             </routes>
         </module>
 
+        <!-- USB Audio HAL -->
+        <xi:include href="usb_audio_policy_configuration.xml"/>
+
         <!-- A2DP Input Audio HAL -->
         <xi:include href="a2dp_in_audio_policy_configuration_7_0.xml"/>
 
