@@ -6,6 +6,7 @@
 #include <cutils/properties.h>
 #include <hardware/hw_auth_token.h>
 #include <log/log.h>
+#include <cerrno>
 #include <endian.h>
 #include <unistd.h>
 
@@ -184,16 +185,47 @@ ndk::ScopedAStatus FingerprintSession::enumerateEnrollments() {
 ndk::ScopedAStatus FingerprintSession::removeEnrollments(
         const std::vector<int32_t>& enrollmentIds) {
     ALOGD("removeEnrollments");
-    if (mDevice) {
-        if (enrollmentIds.empty()) {
-            mDevice->remove(mDevice, mUserId, 0);
-        } else {
-            for (int32_t id : enrollmentIds) {
-                mDevice->remove(mDevice, mUserId, static_cast<uint32_t>(id));
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        if (mClosed || !mPendingRemovals.empty()) {
+            return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+        }
+        // Legacy fid 0 removes every enrollment, so never accept it as an ID.
+        for (int32_t id : enrollmentIds) {
+            if (id <= 0) {
+                return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
             }
         }
+        mRemovedEnrollments.clear();
+        mPendingRemovals.assign(enrollmentIds.begin(), enrollmentIds.end());
+    }
+    if (enrollmentIds.empty()) {
+        mCb->onEnrollmentsRemoved({});
+    } else {
+        removeNextEnrollment();
     }
     return ndk::ScopedAStatus::ok();
+}
+
+void FingerprintSession::removeNextEnrollment() {
+    int32_t id;
+    {
+        std::lock_guard<std::mutex> lock(mMutex);
+        if (mClosed || mPendingRemovals.empty()) return;
+        id = mPendingRemovals.front();
+    }
+
+    // The legacy HAL may notify synchronously. Do not hold mMutex here.
+    int error = mDevice ? mDevice->remove(mDevice, mUserId, id) : -ENODEV;
+    if (error) {
+        ALOGE("remove(fid=%d) failed: %d", id, error);
+        std::lock_guard<std::mutex> lock(mMutex);
+        if (!mClosed && !mPendingRemovals.empty()) {
+            mPendingRemovals.clear();
+            mRemovedEnrollments.clear();
+            mCb->onError(Error::UNABLE_TO_REMOVE, 0);
+        }
+    }
 }
 
 ndk::ScopedAStatus FingerprintSession::getAuthenticatorId() {
@@ -219,6 +251,10 @@ ndk::ScopedAStatus FingerprintSession::resetLockout(
 
 ndk::ScopedAStatus FingerprintSession::close() {
     ALOGD("close");
+    std::lock_guard<std::mutex> lock(mMutex);
+    mClosed = true;
+    mPendingRemovals.clear();
+    mRemovedEnrollments.clear();
     mCb->onSessionClosed();
     return ndk::ScopedAStatus::ok();
 }
@@ -290,9 +326,9 @@ void FingerprintSession::legacyNotify(const fingerprint_msg_t* msg) {
     }
 
     FingerprintSession* self = sCurrentSession;
-    std::lock_guard<std::mutex> lock(self->mMutex);
+    std::unique_lock<std::mutex> lock(self->mMutex);
 
-    if (!self->mCb) {
+    if (!self->mCb || self->mClosed) {
         ALOGE("legacyNotify: callback is null");
         return;
     }
@@ -300,6 +336,8 @@ void FingerprintSession::legacyNotify(const fingerprint_msg_t* msg) {
     switch (msg->type) {
 
         case FINGERPRINT_ERROR: {
+            self->mPendingRemovals.clear();
+            self->mRemovedEnrollments.clear();
             int32_t vendorCode = 0;
             int32_t error = msg->data.error;
 
@@ -336,9 +374,19 @@ void FingerprintSession::legacyNotify(const fingerprint_msg_t* msg) {
             int32_t fid       = msg->data.removed.finger.fid;
             int32_t remaining = static_cast<int32_t>(msg->data.removed.remaining_templates);
             ALOGD("onRemoved(fid=%d, remaining=%d)", fid, remaining);
-            std::vector<int32_t> ids;
-            if (fid != 0) ids.push_back(fid);
-            self->mCb->onEnrollmentsRemoved(ids);
+            if (self->mPendingRemovals.empty()) break;
+            if (fid != 0) self->mRemovedEnrollments.push_back(fid);
+            if (remaining != 0) break;
+
+            self->mPendingRemovals.pop_front();
+            if (self->mPendingRemovals.empty()) {
+                std::vector<int32_t> ids;
+                ids.swap(self->mRemovedEnrollments);
+                self->mCb->onEnrollmentsRemoved(ids);
+            } else {
+                lock.unlock();
+                self->removeNextEnrollment();
+            }
             break;
         }
 

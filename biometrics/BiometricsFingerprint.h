@@ -16,6 +16,7 @@
 #include <mutex>
 #include <memory>
 #include <atomic>
+#include <deque>
 
 namespace aidl {
 namespace android {
@@ -125,11 +126,15 @@ public:
 private:
     static Error vendorErrorFilter(int32_t error, int32_t* vendorCode);
     static AcquiredInfo vendorAcquiredFilter(int32_t info, int32_t* vendorCode);
+    void removeNextEnrollment();
 
     fingerprint_device_t* mDevice;
     int32_t mUserId;
     std::shared_ptr<ISessionCallback> mCb;
     std::mutex mMutex;
+    std::deque<int32_t> mPendingRemovals;
+    std::vector<int32_t> mRemovedEnrollments;
+    bool mClosed = false;
 };
 
 class BiometricsFingerprint : public BnFingerprint {
