@@ -4,11 +4,20 @@
 #include <cerrno>
 #include <cstdlib>
 #include <fstream>
+#include <limits>
 #include <sstream>
 
 #include <android-base/logging.h>
 
-ThermalCapsController::ThermalCapsController() {}
+ThermalCapsController& ThermalCapsController::getInstance() {
+    static ThermalCapsController controller;
+    return controller;
+}
+
+void ThermalCapsController::addSensor(const std::string& name, const std::string& path) {
+    std::lock_guard<std::mutex> lk(mLock);
+    mSensors.try_emplace(name, Sensor{path});
+}
 
 bool ThermalCapsController::readFile(const std::string& path, std::string* out) {
     std::ifstream f(path);
@@ -23,7 +32,7 @@ bool ThermalCapsController::readFile(const std::string& path, std::string* out) 
             out->back() == ' '  || out->back() == '\t')) {
         out->pop_back();
     }
-    return true;
+    return !f.bad();
 }
 
 bool ThermalCapsController::writeFile(const std::string& path, const std::string& val) {
@@ -44,7 +53,7 @@ bool ThermalCapsController::readInt64(const std::string& path, int64_t* out) {
     char* end = nullptr;
     errno = 0;
     long long v = std::strtoll(s.c_str(), &end, 10);
-    if (errno != 0 || end == s.c_str()) return false;
+    if (errno != 0 || end == s.c_str() || *end != '\0') return false;
 
     *out = static_cast<int64_t>(v);
     return true;
@@ -285,8 +294,35 @@ void ThermalCapsController::applyLevelLocked(int level) {
               << " ddrFrac=" << ddrFrac;
 }
 
-void ThermalCapsController::update(int64_t t) {
+void ThermalCapsController::update(const std::string& name, int64_t temp_mC) {
     std::lock_guard<std::mutex> lk(mLock);
+    // Only CPU sensors registered from the thermal configuration use these
+    // thresholds. In particular, the battery's "soc" zone reports percent.
+    if (!name.empty() && mSensors.find(name) == mSensors.end()) return;
+
+    int64_t t = std::numeric_limits<int64_t>::min();
+    bool complete = true;
+    bool valid = false;
+    for (auto& [sensorName, sensor] : mSensors) {
+        int64_t sample;
+        bool read = readInt64(sensor.path, &sample);
+        if (sensorName == name) {
+            // Do not discard a hot event if sysfs has already changed.
+            sample = read ? std::max(sample, temp_mC) : temp_mC;
+            read = true;
+        }
+        if (read) {
+            sensor.temperature = sample;
+            sensor.valid = true;
+        } else {
+            complete = false;
+        }
+        if (sensor.valid) {
+            t = std::max(t, sensor.temperature);
+            valid = true;
+        }
+    }
+    if (!valid) return;
     loadOnceLocked();
 
     int level = 0;
@@ -294,6 +330,10 @@ void ThermalCapsController::update(int64_t t) {
     else if (t >= T2) level = 3;
     else if (t >= T1) level = 2;
     else if (t >= T0) level = 1;
+
+    // A failed sample must not release an existing cap. Successful polling
+    // replaces old readings so a cooled sensor cannot leave a stale cap.
+    if (!complete && level < mLastLevel) level = mLastLevel;
 
     // hysteresis on cooldown
     if (mLastLevel >= 0 && level < mLastLevel) {

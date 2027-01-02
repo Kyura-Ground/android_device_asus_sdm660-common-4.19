@@ -6,7 +6,9 @@
 
 #include <unistd.h>
 #include <poll.h>
+#include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstring>
 #include <map>
 #include <string_view>
@@ -25,29 +27,43 @@ namespace aidl::android::hardware::thermal::implementation {
 using parseCB = std::function<void(char *inp_buf, ssize_t len)>;
 using pollCB = std::function<bool()>;
 
-void thermal_monitor_uevent(const parseCB &parse_cb, const pollCB &stopPollCB) {
+void thermal_monitor_uevent(const parseCB &parse_cb, const pollCB &stopPollCB,
+                            const thermalPollCB &poll_cb) {
     ::android::base::unique_fd fd(uevent_open_socket(64 * 1024, true));
     if (fd.get() < 0) {
         PLOG(ERROR) << "Cannot open thermal uevent socket";
-        return;
     }
 
     struct pollfd pfd = {fd.get(), POLLIN, 0};
     char buf[UEVENT_BUF];
     LOG(DEBUG) << "Listening for uevent";
 
+    auto nextPoll = std::chrono::steady_clock::now();
     while (!stopPollCB()) {
-        if (poll(&pfd, 1, -1) < 0) {
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= nextPoll) {
+            poll_cb();
+            nextPoll = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+        }
+        const auto remaining = nextPoll - std::chrono::steady_clock::now();
+        const int timeout = std::max<int>(0,
+            std::chrono::ceil<std::chrono::milliseconds>(remaining).count());
+        int ret = poll(&pfd, 1, timeout);
+        if (ret < 0) {
             if (errno == EINTR)
                 continue;
             PLOG(ERROR) << "Error in uevent poll";
-            break;
+            pfd.fd = -1;
+            continue;
         }
         if (stopPollCB())
             break;
+        if (ret == 0)
+            continue;
         if (!(pfd.revents & POLLIN)) {
             LOG(ERROR) << "Unexpected thermal uevent socket state";
-            break;
+            pfd.fd = -1;
+            continue;
         }
 
         ssize_t len = uevent_kernel_multicast_recv(fd.get(), buf, sizeof(buf));
@@ -66,12 +82,14 @@ void thermal_monitor_uevent(const parseCB &parse_cb, const pollCB &stopPollCB) {
     }
 }
 
-ThermalMonitor::ThermalMonitor(const ueventMonitorCB &inp_cb)
-    : cb(inp_cb) {
-    monitor_shutdown = false;
-}
+ThermalMonitor::ThermalMonitor(const ueventMonitorCB &inp_cb, const thermalPollCB &poll_cb)
+    : cb(inp_cb), poll_cb(poll_cb) {}
 
 ThermalMonitor::~ThermalMonitor() {
+    stop();
+}
+
+void ThermalMonitor::stop() {
     monitor_shutdown = true;
     if (th.joinable())
         th.join();
@@ -81,7 +99,7 @@ void ThermalMonitor::start() {
     th = std::thread(thermal_monitor_uevent,
         std::bind(&ThermalMonitor::parse_and_notify, this,
                   std::placeholders::_1, std::placeholders::_2),
-        std::bind(&ThermalMonitor::stopPolling, this));
+        std::bind(&ThermalMonitor::stopPolling, this), poll_cb);
 }
 
 void ThermalMonitor::parse_and_notify(char *inp_buf, ssize_t len) {

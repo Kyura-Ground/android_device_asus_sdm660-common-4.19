@@ -25,7 +25,7 @@ using ueventCB = std::function<void(const Temperature &t)>;
 class ThermalUtils {
 public:
     ThermalUtils(const ueventCB &inp_cb);
-    ~ThermalUtils() = default;
+    ~ThermalUtils();
 
     bool isSensorInitialized() { return is_sensor_init; }
     bool isCdevInitialized() { return is_cdev_init; }

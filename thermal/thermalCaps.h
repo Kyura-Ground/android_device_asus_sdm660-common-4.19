@@ -1,18 +1,27 @@
 #pragma once
 
 #include <cstdint>
+#include <map>
 #include <mutex>
 #include <string>
 #include <vector>
 
 class ThermalCapsController {
 public:
-    ThermalCapsController();
+    static ThermalCapsController& getInstance();
 
-    // cpu_temp_mC in millicelsius (e.g. 65000 = 65C)
-    void update(int64_t cpu_temp_mC);
+    void addSensor(const std::string& name, const std::string& path);
+    // Refresh every CPU sensor, optionally including a new uevent sample.
+    void update(const std::string& name = {}, int64_t temp_mC = 0);
 
 private:
+    ThermalCapsController() = default;
+    struct Sensor {
+        std::string path;
+        int64_t temperature = 0;
+        bool valid = false;
+    };
+
     void loadOnceLocked();
     void applyLevelLocked(int level);
 
@@ -26,6 +35,7 @@ private:
     static std::vector<int64_t> buildCpuFallbackTable(int policy, int64_t hwMax);
 
     std::mutex mLock;
+    std::map<std::string, Sensor> mSensors;
     bool mLoaded = false;
 
     // CPU sysfs

@@ -38,8 +38,6 @@
 
 namespace aidl::android::hardware::thermal::implementation {
 
-static ThermalCapsController gCaps;
-
 static std::unordered_map<std::string, CoolingType> cdev_map = {
     {"thermal-cpufreq-0", CoolingType::CPU},
     {"thermal-cpufreq-1", CoolingType::CPU},
@@ -248,6 +246,11 @@ int ThermalCommon::initialize_sensor(struct target_therm_cfg& cfg,
             cfg.shutdwn_thresh / (float)sensor.mulFactor;
 
     sens.push_back(sensor);
+    if (cfg.type == TemperatureType::CPU) {
+        char path[MAX_PATH];
+        snprintf(path, sizeof(path), TEMPERATURE_FILE_FORMAT, sensor.tzn);
+        ThermalCapsController::getInstance().addSensor(sensor.sensor_name, path);
+    }
 
     LOG(INFO) << "ThermalHAL: Initialized sensor '" << sensor.t.name
               << "' (" << sensor.sensor_name << ") at tz" << sensor.tzn
@@ -437,13 +440,6 @@ int ThermalCommon::read_temperature(struct therm_sensor& sensor) {
         return -1;
     }
     sensor.t.value = (float)std::atoi(buf.c_str()) / (float)sensor.mulFactor;
-
-    if (sensor.thresh.type == TemperatureType::CPU &&
-        sensor.sensor_name == "cpuss-0-usr" &&
-        sensor.t.name == "CPU0") {
-        const int64_t temp_mC = std::atoll(buf.c_str());
-        gCaps.update(temp_mC);
-    }
 
     LOG(DEBUG) << "Sensor Name:" << sensor.t.name
                << " Temperature:" << sensor.t.value;

@@ -7,6 +7,7 @@
 #include <android-base/logging.h>
 
 #include "thermalUtils.h"
+#include "thermalCaps.h"
 
 namespace aidl::android::hardware::thermal::implementation {
 
@@ -15,7 +16,8 @@ ThermalUtils::ThermalUtils(const ueventCB &inp_cb)
       cmnInst(),
       monitor(std::bind(&ThermalUtils::ueventParse, this,
                          std::placeholders::_1,
-                         std::placeholders::_2)),
+                         std::placeholders::_2),
+              [] { ThermalCapsController::getInstance().update(); }),
       cb(inp_cb) {
     int ret = 0;
     std::vector<struct therm_sensor> sensorList;
@@ -44,6 +46,11 @@ ThermalUtils::ThermalUtils(const ueventCB &inp_cb)
     }
 }
 
+ThermalUtils::~ThermalUtils() {
+    // Stop callbacks before destroying the state they access.
+    monitor.stop();
+}
+
 void ThermalUtils::Notify(struct therm_sensor& sens) {
     int severity = cmnInst.estimateSeverity(sens);
     if (severity != -1) {
@@ -57,6 +64,7 @@ void ThermalUtils::Notify(struct therm_sensor& sens) {
 }
 
 void ThermalUtils::ueventParse(std::string sensor_name, int temp) {
+    ThermalCapsController::getInstance().update(sensor_name, temp);
     LOG(INFO) << "uevent triggered for sensor: " << sensor_name;
     if (thermalConfig.find(sensor_name) == thermalConfig.end()) {
         LOG(DEBUG) << "sensor is not monitored:" << sensor_name;
@@ -71,6 +79,7 @@ void ThermalUtils::ueventParse(std::string sensor_name, int temp) {
 int ThermalUtils::readTemperatures(bool filterType, TemperatureType type,
                                     std::vector<Temperature>& temp) {
     int ret = 0;
+    ThermalCapsController::getInstance().update();
 
     std::lock_guard<std::mutex> _lock(sens_cb_mutex);
     for (auto it = thermalConfig.begin(); it != thermalConfig.end(); it++) {
