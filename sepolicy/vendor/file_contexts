@@ -66,6 +66,8 @@
 /vendor/bin/hw/android\.hardware\.thermal-service\.asus_sdm660   u:object_r:hal_thermal_default_exec:s0
 /data/vendor/thermal(/.*)?                      u:object_r:thermal_data_file:s0
 /sys/devices/system/cpu/cpufreq/policy[0-9]/scaling_max_freq    u:object_r:sysfs_devices_system_cpu:s0
+/sys/module/msm_performance/parameters/cpu_max_freq    u:object_r:vendor_sysfs_thermal_limit:s0
+/sys/devices/platform/soc/5000000\.qcom,kgsl-3d0/kgsl/kgsl-3d0/max_gpuclk    u:object_r:vendor_sysfs_thermal_limit:s0
 
 # Zram
 /vendor/bin/init\.zram\.sh      u:object_r:zram_config_exec:s0

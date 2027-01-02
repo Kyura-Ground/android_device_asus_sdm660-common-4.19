@@ -42,7 +42,13 @@ bool ThermalCapsController::writeFile(const std::string& path, const std::string
         return false;
     }
     f << val;
-    return f.good();
+    // ofstream may buffer a failed sysfs write until close.
+    f.close();
+    if (f.fail()) {
+        LOG(WARNING) << "ThermalCaps: failed to write " << path;
+        return false;
+    }
+    return true;
 }
 
 bool ThermalCapsController::readInt64(const std::string& path, int64_t* out) {
@@ -117,6 +123,20 @@ std::vector<int64_t> ThermalCapsController::buildCpuFallbackTable(int policy, in
 }
 
 void ThermalCapsController::loadOnceLocked() {
+    // A node unavailable during service startup may appear later. Loading a
+    // missing table must also apply its cap even if the level did not change.
+    auto loadMissing = [&](const std::string& path, std::vector<int64_t>* avail) {
+        std::string values;
+        if (avail->empty() && readFile(path, &values)) {
+            *avail = parseIntList(values);
+            sortUnique(avail);
+            if (!avail->empty()) mApplied = false;
+        }
+    };
+    loadMissing(GPU_AVAIL, &mGpuAvail);
+    loadMissing(GPUBW_AVAIL, &mGpuBwAvail);
+    loadMissing(DDR_AVAIL, &mDdrAvail);
+
     if (mLoaded) return;
     mLoaded = true;
 
@@ -157,24 +177,6 @@ void ThermalCapsController::loadOnceLocked() {
     if (mCpu0HwMax <= 0 && !mCpu0Avail.empty()) mCpu0HwMax = mCpu0Avail.back();
     if (mCpu4HwMax <= 0 && !mCpu4Avail.empty()) mCpu4HwMax = mCpu4Avail.back();
 
-    // GPU available frequencies
-    if (readFile(GPU_AVAIL, &s)) {
-        mGpuAvail = parseIntList(s);
-        sortUnique(&mGpuAvail);
-    }
-
-    // GPU BW available frequencies
-    if (readFile(GPUBW_AVAIL, &s)) {
-        mGpuBwAvail = parseIntList(s);
-        sortUnique(&mGpuBwAvail);
-    }
-
-    // DDR BW available frequencies
-    if (readFile(DDR_AVAIL, &s)) {
-        mDdrAvail = parseIntList(s);
-        sortUnique(&mDdrAvail);
-    }
-
     LOG(INFO) << "ThermalCaps: loaded"
               << " cpu0_hwmax=" << mCpu0HwMax
               << " cpu4_hwmax=" << mCpu4HwMax
@@ -185,7 +187,7 @@ void ThermalCapsController::loadOnceLocked() {
               << " ddr_avail=" << mDdrAvail.size();
 }
 
-void ThermalCapsController::applyLevelLocked(int level) {
+bool ThermalCapsController::applyLevelLocked(int level) {
     auto getMax = [](const std::vector<int64_t>& avail) -> int64_t {
         if (avail.empty()) return 0;
         return avail.back();
@@ -264,34 +266,44 @@ void ThermalCapsController::applyLevelLocked(int level) {
     if (mCpu0HwMax > 0) cpu0max = std::min(cpu0max, mCpu0HwMax);
     if (mCpu4HwMax > 0) cpu4max = std::min(cpu4max, mCpu4HwMax);
 
-    // Apply CPU caps
-    writeFile(CPU0_MAX, std::to_string(cpu0max));
-    writeFile(CPU4_MAX, std::to_string(cpu4max));
+    // Vote for every CPU so a different online policy CPU retains the cap.
+    // Send exactly eight CPU:value pairs without a trailing space or newline.
+    std::ostringstream cpuCaps;
+    for (int cpu = 0; cpu < 8; ++cpu) {
+        if (cpu != 0) cpuCaps << ' ';
+        cpuCaps << cpu << ':' << (cpu < 4 ? cpu0max : cpu4max);
+    }
+    bool success = writeFile(CPU_MAX, cpuCaps.str());
 
     // Apply GPU cap
     if (!mGpuAvail.empty()) {
         int64_t gpuMax = (level == 0) ? getMax(mGpuAvail) : pickFrac(mGpuAvail, gpuFrac);
-        if (gpuMax > 0) writeFile(GPU_MAX, std::to_string(gpuMax));
+        if (gpuMax > 0) success = writeFile(GPU_MAX, std::to_string(gpuMax)) && success;
+    } else {
+        success = false;
     }
 
     // Apply GPU BW cap
     if (!mGpuBwAvail.empty()) {
         int64_t gpuBwMax = (level == 0) ? getMax(mGpuBwAvail) : pickFrac(mGpuBwAvail, gpuBwFrac);
-        if (gpuBwMax > 0) writeFile(GPUBW_MAX, std::to_string(gpuBwMax));
+        if (gpuBwMax > 0) success = writeFile(GPUBW_MAX, std::to_string(gpuBwMax)) && success;
     }
 
     // Apply DDR BW cap
     if (!mDdrAvail.empty()) {
         int64_t ddrMax = (level == 0) ? getMax(mDdrAvail) : pickFrac(mDdrAvail, ddrFrac);
-        if (ddrMax > 0) writeFile(DDR_MAX, std::to_string(ddrMax));
+        if (ddrMax > 0) success = writeFile(DDR_MAX, std::to_string(ddrMax)) && success;
     }
 
-    LOG(INFO) << "ThermalCaps: applied level=" << level
-              << " cpu0=" << cpu0max
-              << " cpu4=" << cpu4max
-              << " gpuFrac=" << gpuFrac
-              << " gpuBwFrac=" << gpuBwFrac
-              << " ddrFrac=" << ddrFrac;
+    if (success) {
+        LOG(INFO) << "ThermalCaps: applied level=" << level
+                  << " cpu0=" << cpu0max
+                  << " cpu4=" << cpu4max
+                  << " gpuFrac=" << gpuFrac
+                  << " gpuBwFrac=" << gpuBwFrac
+                  << " ddrFrac=" << ddrFrac;
+    }
+    return success;
 }
 
 void ThermalCapsController::update(const std::string& name, int64_t temp_mC) {
@@ -350,8 +362,8 @@ void ThermalCapsController::update(const std::string& name, int64_t temp_mC) {
         }
     }
 
-    if (level != mLastLevel) {
-        applyLevelLocked(level);
+    if (level != mLastLevel || !mApplied) {
+        mApplied = applyLevelLocked(level);
         mLastLevel = level;
     }
 }

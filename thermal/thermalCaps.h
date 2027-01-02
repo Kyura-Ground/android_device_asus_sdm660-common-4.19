@@ -23,7 +23,7 @@ private:
     };
 
     void loadOnceLocked();
-    void applyLevelLocked(int level);
+    bool applyLevelLocked(int level);
 
     static bool readFile(const std::string& path, std::string* out);
     static bool writeFile(const std::string& path, const std::string& val);
@@ -37,19 +37,19 @@ private:
     std::mutex mLock;
     std::map<std::string, Sensor> mSensors;
     bool mLoaded = false;
+    bool mApplied = false;
 
     // CPU sysfs
-    const std::string CPU0_MAX       = "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq";
-    const std::string CPU4_MAX       = "/sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq";
+    // This vote is enforced independently of PowerHAL's scaling_* requests.
+    const std::string CPU_MAX        = "/sys/module/msm_performance/parameters/cpu_max_freq";
     const std::string CPU0_INFO_MAX  = "/sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq";
     const std::string CPU4_INFO_MAX  = "/sys/devices/system/cpu/cpufreq/policy4/cpuinfo_max_freq";
     const std::string CPU0_AVAIL     = "/sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies";
     const std::string CPU4_AVAIL     = "/sys/devices/system/cpu/cpufreq/policy4/scaling_available_frequencies";
 
-    // GPU core devfreq
-    const std::string GPU_DIR   = "/sys/class/devfreq/5000000.qcom,kgsl-3d0";
-    const std::string GPU_MAX   = GPU_DIR + "/max_freq";
-    const std::string GPU_AVAIL = GPU_DIR + "/available_frequencies";
+    // KGSL combines this thermal vote with PowerHAL's pwrlevel requests.
+    const std::string GPU_MAX   = "/sys/class/kgsl/kgsl-3d0/max_gpuclk";
+    const std::string GPU_AVAIL = "/sys/class/kgsl/kgsl-3d0/gpu_available_frequencies";
 
     // GPU BW devfreq
     const std::string GPUBW_DIR   = "/sys/class/devfreq/soc:qcom,gpubw";
